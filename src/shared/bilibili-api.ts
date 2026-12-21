@@ -756,39 +756,52 @@ export async function getLiveVideos(page = 1): Promise<VideoItem[]> {
     }
   }
 
-  // Paginated hot live rooms across all areas (parent_area_id=0&area_id=0)
-  try {
-    const res = await fetchJson<BiliResponse<{
-      list?: Array<{
-        roomid: number
-        uid: number
-        title: string
-        uname: string
-        face: string
-        cover?: string
-        user_cover?: string
-        system_cover?: string
-        online: number
-        area_name?: string
-      }>
-    }>>(
-      `https://api.live.bilibili.com/xlive/web-interface/v1/second/getListByArea?platform=web&sort=online&page_size=20&page=${page}&parent_area_id=0&area_id=0`,
-    )
-
-    for (const r of res.data?.list ?? []) {
-      pushRoom({
-        roomid: r.roomid,
-        uid: r.uid,
-        title: r.title,
-        uname: r.uname,
-        face: r.face,
-        cover: r.cover || r.user_cover || r.system_cover,
-        online: r.online,
-        areaName: r.area_name,
-      })
+  // Paginated hot live rooms across all areas + top parent areas to ensure rich feed
+  const fetchArea = async (parentAreaId: number, pageSize: number) => {
+    try {
+      const res = await fetchJson<BiliResponse<{
+        list?: Array<{
+          roomid: number
+          uid: number
+          title: string
+          uname: string
+          face: string
+          cover?: string
+          user_cover?: string
+          system_cover?: string
+          online: number
+          area_name?: string
+        }>
+      }>>(
+        `https://api.live.bilibili.com/xlive/web-interface/v1/second/getListByArea?platform=web&sort=online&page_size=${pageSize}&page=${page}&parent_area_id=${parentAreaId}&area_id=0`,
+      )
+      return res.data?.list ?? []
+    } catch {
+      return []
     }
-  } catch {
-    // ignore if area endpoint fails
+  }
+
+  const [allRooms, ...areaLists] = await Promise.all([
+    fetchArea(0, 30),
+    fetchArea(2, 10), // 网游
+    fetchArea(3, 10), // 手游
+    fetchArea(1, 10), // 娱乐
+    fetchArea(9, 10), // 虚拟主播
+    fetchArea(6, 10), // 单机游戏
+  ])
+
+  const combined = [...allRooms, ...areaLists.flat()].sort((a, b) => (b.online ?? 0) - (a.online ?? 0))
+  for (const r of combined) {
+    pushRoom({
+      roomid: r.roomid,
+      uid: r.uid,
+      title: r.title,
+      uname: r.uname,
+      face: r.face,
+      cover: r.cover || r.user_cover || r.system_cover,
+      online: r.online,
+      areaName: r.area_name,
+    })
   }
 
   return results

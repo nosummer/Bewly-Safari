@@ -205,16 +205,11 @@ export function IconGrid({ size = 16 }: IconProps) {
 
 export function IconGridCompact({ size = 16 }: IconProps) {
   return (
-    <svg {...baseProps(size, 2.1)}>
-      <rect x="3" y="3" width="4.5" height="4.5" rx="1" />
-      <rect x="9.75" y="3" width="4.5" height="4.5" rx="1" />
-      <rect x="16.5" y="3" width="4.5" height="4.5" rx="1" />
-      <rect x="3" y="9.75" width="4.5" height="4.5" rx="1" />
-      <rect x="9.75" y="9.75" width="4.5" height="4.5" rx="1" />
-      <rect x="16.5" y="9.75" width="4.5" height="4.5" rx="1" />
-      <rect x="3" y="16.5" width="4.5" height="4.5" rx="1" />
-      <rect x="9.75" y="16.5" width="4.5" height="4.5" rx="1" />
-      <rect x="16.5" y="16.5" width="4.5" height="4.5" rx="1" />
+    <svg {...baseProps(size, 2.2)}>
+      <rect x="2.5" y="4" width="8" height="6.5" rx="1.6" />
+      <rect x="13.5" y="4" width="8" height="6.5" rx="1.6" />
+      <rect x="2.5" y="13.5" width="8" height="6.5" rx="1.6" />
+      <rect x="13.5" y="13.5" width="8" height="6.5" rx="1.6" />
     </svg>
   )
 }

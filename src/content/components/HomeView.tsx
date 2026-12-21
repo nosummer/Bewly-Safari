@@ -10,7 +10,7 @@ import {
 } from '../../shared/bilibili-api'
 import { WALLPAPER_PRESETS } from '../../shared/settings'
 import type { BewlySettings, CardLayoutMode, HomeTabId, UserInfo, VideoItem } from '../../shared/types'
-import { IconGrid, IconGridCompact, IconList, IconRefresh } from './Icons'
+import { IconGrid, IconGridCompact, IconList } from './Icons'
 import { SearchBar } from './SearchBar'
 import { VideoCard } from './VideoCard'
 
@@ -239,30 +239,25 @@ export function HomeView({
                 title="标准网格（绑定当前分区）"
                 onClick={() => onChangeTabLayout(activeTab, 'grid')}
               >
-                <IconGrid size={15} />
+                <IconGrid size={16} />
               </button>
               <button
                 type="button"
                 class={layout === 'compact' ? 'active' : ''}
-                title="紧凑网格（绑定当前分区）"
+                title="双排列表（绑定当前分区）"
                 onClick={() => onChangeTabLayout(activeTab, 'compact')}
               >
-                <IconGridCompact size={15} />
+                <IconGridCompact size={16} />
               </button>
               <button
                 type="button"
                 class={layout === 'list' ? 'active' : ''}
-                title="列表模式（绑定当前分区）"
+                title="单列列表（绑定当前分区）"
                 onClick={() => onChangeTabLayout(activeTab, 'list')}
               >
-                <IconList size={15} />
+                <IconList size={16} />
               </button>
             </div>
-
-            <button type="button" class="bewly-refresh-btn liquid-glass" onClick={handleRefresh}>
-              <IconRefresh size={15} />
-              <span>换一换</span>
-            </button>
           </div>
         </div>
 

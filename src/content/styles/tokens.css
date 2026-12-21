@@ -976,12 +976,17 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  height: 46px;
   padding: 5px;
   border-radius: var(--bewly-radius-pill);
 }
 
 .bewly-tab-btn {
-  padding: 8px 18px;
+  height: 36px;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border-radius: var(--bewly-radius-pill);
   font-size: 14px;
   font-weight: 600;
@@ -1025,14 +1030,15 @@ a {
 .bewly-layout-switcher {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  padding: 4px;
+  gap: 4px;
+  height: 46px;
+  padding: 5px;
   border-radius: var(--bewly-radius-pill);
 }
 
 .bewly-layout-switcher button {
-  width: 32px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
   border-radius: var(--bewly-radius-pill);
   display: grid;
   place-items: center;
@@ -1057,8 +1063,8 @@ a {
 }
 
 .bewly-video-grid.layout-compact {
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 16px 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 18px;
 }
 
 .bewly-video-grid.layout-list {
@@ -1072,9 +1078,15 @@ a {
 .bewly-video-grid.cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .bewly-video-grid.cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 
+.bewly-card.layout-compact,
 .bewly-card.layout-list {
   flex-direction: row;
   align-items: stretch;
+}
+
+.bewly-card.layout-compact .bewly-card-thumb-wrap {
+  width: 224px;
+  flex-shrink: 0;
 }
 
 .bewly-card.layout-list .bewly-card-thumb-wrap {

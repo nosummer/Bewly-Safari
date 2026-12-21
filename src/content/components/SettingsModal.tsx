@@ -551,7 +551,7 @@ export function SettingsModal({ settings, isDark, onUpdate, onReset, onClose }: 
               <div class="bewly-setting-row" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
                 <div class="bewly-setting-label">
                   <strong>首页显示的分区标签（可排序）</strong>
-                  <span>至少保留 1 个标签；排在第一位的分区将作为首页默认显示，且每个分区可在首页右上角独立绑定专属排列方式（标准网格 / 紧凑网格 / 列表模式）</span>
+                  <span>至少保留 1 个标签；排在第一位的分区将作为首页默认显示，且每个分区可在首页右上角独立绑定专属排列方式（标准网格 / 双排列表 / 单列列表）</span>
                 </div>
                 <div class="bewly-tab-sort-list">
                   {orderedTabs.map((tab) => {
@@ -559,7 +559,7 @@ export function SettingsModal({ settings, isDark, onUpdate, onReset, onClose }: 
                     const active = visibleIdx >= 0
                     const tabLayout = settings.tabCardLayouts?.[tab.id]
                     const layoutLabel =
-                      tabLayout === 'list' ? '列表' : tabLayout === 'compact' ? '紧凑' : tabLayout === 'grid' ? '标准' : ''
+                      tabLayout === 'list' ? '单列' : tabLayout === 'compact' ? '双排' : tabLayout === 'grid' ? '标准' : ''
                     return (
                       <div key={tab.id} class={`bewly-tab-sort-item ${active ? '' : 'inactive'}`}>
                         <div class="bewly-tab-sort-left">
