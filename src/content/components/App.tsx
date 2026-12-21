@@ -31,6 +31,7 @@ export function App({ hostElement, isHomePage }: AppProps) {
   )
   const [user, setUser] = useState<UserInfo>(EMPTY_USER)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [topBarHidden, setTopBarHidden] = useState(false)
   const [toast, setToast] = useState('')
 
   const isDark = settings.theme === 'dark' || (settings.theme === 'auto' && systemDark)
@@ -117,6 +118,7 @@ export function App({ hostElement, isHomePage }: AppProps) {
           settings={settings}
           user={user}
           isHome={homeActive}
+          onHiddenChange={setTopBarHidden}
         />
       )}
 
@@ -134,6 +136,7 @@ export function App({ hostElement, isHomePage }: AppProps) {
           settings={settings}
           isDark={isDark}
           user={user}
+          topBarHidden={topBarHidden || !settings.showTopBar}
           onNotify={notify}
         />
       )}

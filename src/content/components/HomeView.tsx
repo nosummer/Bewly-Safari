@@ -16,6 +16,7 @@ interface HomeViewProps {
   settings: BewlySettings
   isDark: boolean
   user: UserInfo
+  topBarHidden: boolean
   onNotify: (msg: string) => void
 }
 
@@ -38,7 +39,7 @@ function getGreeting(uname?: string): string {
   return uname ? `${prefix}，${uname}` : `${prefix}，探索 Bilibili`
 }
 
-export function HomeView({ settings, isDark, user, onNotify }: HomeViewProps) {
+export function HomeView({ settings, isDark, user, topBarHidden, onNotify }: HomeViewProps) {
   const visibleTabs = settings.visibleHomeTabs.length > 0 ? settings.visibleHomeTabs : (['for-you', 'trending'] as HomeTabId[])
   const [activeTab, setActiveTab] = useState<HomeTabId>(
     visibleTabs.includes(settings.defaultHomeTab) ? settings.defaultHomeTab : visibleTabs[0],
@@ -169,7 +170,7 @@ export function HomeView({ settings, isDark, user, onNotify }: HomeViewProps) {
           </section>
         )}
 
-        <div class="bewly-tabs-row">
+        <div class={`bewly-tabs-row ${topBarHidden ? 'topbar-hidden' : ''}`}>
           <div class="bewly-tabs glass" role="tablist">
             {visibleTabs.map((tabId) => (
               <button

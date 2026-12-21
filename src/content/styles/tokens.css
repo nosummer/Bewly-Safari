@@ -17,6 +17,9 @@
   --bewly-border: rgba(0, 0, 0, 0.09);
   --bewly-border-highlight: rgba(255, 255, 255, 0.85);
   --bewly-glass-sheen: linear-gradient(145deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 48%, rgba(255, 255, 255, 0.34) 100%);
+  --bewly-topbar-grad: linear-gradient(180deg, rgba(244, 246, 250, 0.92) 0%, rgba(244, 246, 250, 0.62) 64%, rgba(244, 246, 250, 0) 100%);
+  --bewly-tooltip-bg: #1d1d1f;
+  --bewly-tooltip-text: #ffffff;
   --bewly-text: #1d1d1f;
   --bewly-text-2: rgba(29, 29, 31, 0.7);
   --bewly-text-3: rgba(29, 29, 31, 0.46);
@@ -51,6 +54,9 @@
   --bewly-border: rgba(255, 255, 255, 0.14);
   --bewly-border-highlight: rgba(255, 255, 255, 0.28);
   --bewly-glass-sheen: linear-gradient(145deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.03) 45%, rgba(255, 255, 255, 0.1) 100%);
+  --bewly-topbar-grad: linear-gradient(180deg, rgba(13, 16, 22, 0.92) 0%, rgba(13, 16, 22, 0.64) 64%, rgba(13, 16, 22, 0) 100%);
+  --bewly-tooltip-bg: #ffffff;
+  --bewly-tooltip-text: #111318;
   --bewly-text: #f5f5f7;
   --bewly-text-2: rgba(245, 245, 247, 0.74);
   --bewly-text-3: rgba(245, 245, 247, 0.48);
@@ -118,13 +124,13 @@ a {
     inset 0 -1px 1px rgba(0, 0, 0, 0.14);
 }
 
-/* TopBar: Center SearchBar is strictly viewport-centered */
+/* TopBar: Gradient frosted edge (no harsh white bar) + Viewport-centered SearchBar */
 .bewly-topbar {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  height: 64px;
+  height: 68px;
   z-index: 2147483000;
   display: flex;
   align-items: center;
@@ -132,44 +138,105 @@ a {
   padding: 0 24px;
   background: transparent;
   transform: translateY(0);
-  transition: transform 320ms var(--bewly-spring), background-color 240ms var(--bewly-spring), border-color 240ms ease, backdrop-filter 240ms ease;
+  transition: transform 320ms var(--bewly-spring);
+}
+
+.bewly-topbar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -18px 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background: var(--bewly-topbar-grad);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 68%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 68%, transparent 100%);
+  transition: opacity 260ms ease;
+}
+
+.bewly-topbar.scrolled::before {
+  opacity: 1;
 }
 
 .bewly-topbar.is-hidden {
   transform: translateY(-108%);
 }
 
-.bewly-topbar.scrolled {
-  background: var(--bewly-glass-sheen), var(--bewly-surface);
-  -webkit-backdrop-filter: blur(var(--bewly-blur)) saturate(210%) brightness(1.05);
-  backdrop-filter: blur(var(--bewly-blur)) saturate(210%) brightness(1.05);
-  border-bottom: 1px solid var(--bewly-border);
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12), inset 0 -1px 0 var(--bewly-border-highlight);
-}
-
-.bewly-brand {
+.bewly-brand-slot {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  font-weight: 700;
-  font-size: 16px;
-  letter-spacing: -0.02em;
-  padding: 5px 12px 5px 6px;
-  border-radius: var(--bewly-radius-pill);
-  transition: background-color 180ms ease;
   z-index: 2;
 }
 
-.bewly-brand:hover {
-  background: var(--bewly-surface-hover);
+.bewly-bili-logo-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--bewly-accent);
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--bewly-accent) 55%, transparent));
+  transition: background-color 200ms ease, color 200ms ease, transform 200ms var(--bewly-spring), box-shadow 220ms ease;
 }
 
-.bewly-brand-logo {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  object-fit: contain;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.18));
+.bewly-bili-logo-btn:hover,
+.bewly-bili-logo-btn.active {
+  background: var(--bewly-accent);
+  color: #fff;
+  filter: none;
+  box-shadow: 0 0 20px color-mix(in srgb, var(--bewly-accent) 62%, transparent);
+}
+
+/* 4-column Bilibili Channels Popover (图二) */
+.bewly-channels-popover {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 0;
+  width: min(740px, calc(100vw - 48px));
+  padding: 18px 20px;
+  border-radius: 22px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px 18px;
+  transform-origin: top left;
+  animation: bewly-pop-in 220ms var(--bewly-spring);
+  z-index: 2147483150;
+}
+
+.bewly-channel-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bewly-channel-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--bewly-text);
+  transition: background-color 150ms ease, transform 160ms var(--bewly-spring);
+}
+
+.bewly-channel-item:hover {
+  background: var(--bewly-surface-hover);
+  transform: translateX(2px);
+}
+
+.bewly-channel-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  flex-shrink: 0;
 }
 
 /* Strictly centered horizontally across the full viewport */
@@ -351,6 +418,13 @@ a {
   padding: 26px 0;
   text-align: center;
   font-size: 13px;
+  color: var(--bewly-text-3);
+}
+
+.bewly-popover-more {
+  padding: 10px 0 4px;
+  text-align: center;
+  font-size: 12px;
   color: var(--bewly-text-3);
 }
 
@@ -629,6 +703,57 @@ a {
     inset 0 1px 1px rgba(255, 255, 255, 0.55);
 }
 
+/* Instant High-Contrast Dock Pill Tooltip (图三) */
+.bewly-dock-tooltip {
+  position: absolute;
+  pointer-events: none;
+  white-space: nowrap;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: var(--bewly-tooltip-bg);
+  color: var(--bewly-tooltip-text);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+  opacity: 0;
+  transition: opacity 90ms ease, transform 140ms var(--bewly-spring);
+  z-index: 2147483060;
+}
+
+.bewly-dock.pos-left .bewly-dock-tooltip {
+  left: calc(100% + 12px);
+  top: 50%;
+  transform: translate(-4px, -50%);
+}
+
+.bewly-dock.pos-left .bewly-dock-item:hover .bewly-dock-tooltip {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+.bewly-dock.pos-right .bewly-dock-tooltip {
+  right: calc(100% + 12px);
+  top: 50%;
+  transform: translate(4px, -50%);
+}
+
+.bewly-dock.pos-right .bewly-dock-item:hover .bewly-dock-tooltip {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+.bewly-dock.pos-bottom .bewly-dock-tooltip {
+  bottom: calc(100% + 12px);
+  left: 50%;
+  transform: translate(-50%, 4px);
+}
+
+.bewly-dock.pos-bottom .bewly-dock-item:hover .bewly-dock-tooltip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
 .bewly-dock-divider {
   background: var(--bewly-border);
   margin: 2px;
@@ -649,12 +774,12 @@ a {
   border-radius: 999px;
 }
 
-/* Home View: Always symmetrically centered regardless of Dock position */
+/* Home View: Full-width adaptive grid with symmetric Dock safe-zone padding on both sides */
 .bewly-home-root {
   position: relative;
   min-height: 100vh;
   width: 100%;
-  padding: 80px 84px 110px 84px;
+  padding: 80px 92px 110px 92px;
   color: var(--bewly-text);
 }
 
@@ -676,7 +801,8 @@ a {
 }
 
 .bewly-home-inner {
-  max-width: 1440px;
+  width: 100%;
+  max-width: none;
   margin: 0 auto;
 }
 
@@ -702,14 +828,27 @@ a {
   max-width: 600px;
 }
 
-/* Tabs Bar */
+/* Sticky Floating Tabs Bar (图四 & 图五) aligned cleanly with full-width grid */
 .bewly-tabs-row {
+  position: sticky;
+  top: 72px;
+  z-index: 2147482900;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   margin-bottom: 24px;
   flex-wrap: wrap;
+  pointer-events: none;
+  transition: top 320ms var(--bewly-spring);
+}
+
+.bewly-tabs-row.topbar-hidden {
+  top: 16px;
+}
+
+.bewly-tabs-row > * {
+  pointer-events: auto;
 }
 
 .bewly-tabs {

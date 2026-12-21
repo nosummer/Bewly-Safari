@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks'
-import brandLogoUrl from '../../assets/brand-logo.png'
 import {
   getFavoritesList,
   getHistoryList,
@@ -18,6 +17,7 @@ import type {
 } from '../../shared/types'
 import {
   IconBell,
+  IconBilibiliLogo,
   IconClock,
   IconLightbulb,
   IconMoments,
@@ -31,9 +31,11 @@ interface TopBarProps {
   settings: BewlySettings
   user: UserInfo
   isHome: boolean
+  onHiddenChange?: (hidden: boolean) => void
 }
 
 type PopoverType =
+  | 'channels'
   | 'moments'
   | 'favorites'
   | 'history'
@@ -46,31 +48,108 @@ type PopoverType =
 
 type MomentsTab = 'video' | 'live' | 'article'
 
+interface ChannelEntry {
+  name: string
+  url: string
+  emoji: string
+  color: string
+}
+
+// 原版 BewlyBewly 左上角 4 列 B站入口弹窗
+const CHANNEL_COLUMNS: ChannelEntry[][] = [
+  [
+    { name: '番剧', url: 'https://www.bilibili.com/anime/', emoji: '📺', color: '#f59e0b' },
+    { name: '电影', url: 'https://www.bilibili.com/movie/', emoji: '🎬', color: '#ec4899' },
+    { name: '中国动画', url: 'https://www.bilibili.com/guochuang/', emoji: '🏮', color: '#f43f5e' },
+    { name: '电视剧', url: 'https://www.bilibili.com/tv/', emoji: '🛋️', color: '#fb923c' },
+    { name: '综艺', url: 'https://www.bilibili.com/variety/', emoji: '🎤', color: '#f97316' },
+    { name: '纪录片', url: 'https://www.bilibili.com/documentary/', emoji: '🐳', color: '#06b6d4' },
+    { name: '动画', url: 'https://www.bilibili.com/v/douga/', emoji: '▶️', color: '#6366f1' },
+    { name: '游戏', url: 'https://www.bilibili.com/v/game/', emoji: '🎮', color: '#22c55e' },
+    { name: '鬼畜', url: 'https://www.bilibili.com/v/kichiku/', emoji: '🤪', color: '#f472b6' },
+    { name: '音乐', url: 'https://www.bilibili.com/v/music/', emoji: '🎧', color: '#3b82f6' },
+  ],
+  [
+    { name: '舞蹈', url: 'https://www.bilibili.com/v/dance/', emoji: '🪭', color: '#fb7185' },
+    { name: '影视', url: 'https://www.bilibili.com/v/cinephile/', emoji: '🎞️', color: '#8b5cf6' },
+    { name: '娱乐', url: 'https://www.bilibili.com/v/ent/', emoji: '🪄', color: '#eab308' },
+    { name: '知识', url: 'https://www.bilibili.com/v/knowledge/', emoji: '💡', color: '#f59e0b' },
+    { name: '科技', url: 'https://www.bilibili.com/v/tech/', emoji: '🛸', color: '#38bdf8' },
+    { name: '资讯', url: 'https://www.bilibili.com/v/information/', emoji: '📰', color: '#60a5fa' },
+    { name: '美食', url: 'https://www.bilibili.com/v/food/', emoji: '🍜', color: '#facc15' },
+    { name: '生活', url: 'https://www.bilibili.com/v/life/', emoji: '🐥', color: '#fbbf24' },
+    { name: '汽车', url: 'https://www.bilibili.com/v/car/', emoji: '🚗', color: '#22d3ee' },
+    { name: '时尚', url: 'https://www.bilibili.com/v/fashion/', emoji: '👗', color: '#f472b6' },
+  ],
+  [
+    { name: '运动', url: 'https://www.bilibili.com/v/sports/', emoji: '🏃', color: '#10b981' },
+    { name: '动物圈', url: 'https://www.bilibili.com/v/animal/', emoji: '🐾', color: '#f472b6' },
+    { name: 'VLOG', url: 'https://www.bilibili.com/v/life/daily/', emoji: '📹', color: '#818cf8' },
+    { name: '搞笑', url: 'https://www.bilibili.com/v/life/funny/', emoji: '😆', color: '#facc15' },
+    { name: '单机游戏', url: 'https://www.bilibili.com/v/game/stand_alone/', emoji: '🕹️', color: '#ef4444' },
+    { name: '虚拟主播', url: 'https://www.bilibili.com/v/virtual/', emoji: '🩵', color: '#38bdf8' },
+    { name: '公益', url: 'https://love.bilibili.com/', emoji: '💙', color: '#0ea5e9' },
+    { name: '公开课', url: 'https://www.bilibili.com/mooc/', emoji: '🎓', color: '#6366f1' },
+  ],
+  [
+    { name: '专栏', url: 'https://www.bilibili.com/read/home', emoji: '📄', color: '#38bdf8' },
+    { name: '直播', url: 'https://live.bilibili.com/', emoji: '📡', color: '#06b6d4' },
+    { name: '活动', url: 'https://www.bilibili.com/blackboard/x/act_list/', emoji: '🚩', color: '#f59e0b' },
+    { name: '课堂', url: 'https://www.bilibili.com/cheese/', emoji: '📒', color: '#eab308' },
+    { name: '社区中心', url: 'https://www.bilibili.com/blackboard/activity-5zjanseuOn.html', emoji: '💬', color: '#34d399' },
+    { name: '新歌热榜', url: 'https://music.bilibili.com/', emoji: '🎵', color: '#60a5fa' },
+    { name: '游戏中心', url: 'https://game.bilibili.com/', emoji: '🕹️', color: '#3b82f6' },
+    { name: '漫展和周边', url: 'https://show.bilibili.com/', emoji: '🛍️', color: '#fbbf24' },
+    { name: '漫画', url: 'https://manga.bilibili.com/', emoji: '🐱', color: '#f472b6' },
+    { name: '游戏赛事', url: 'https://www.bilibili.com/v/game/match/', emoji: '🏆', color: '#a78bfa' },
+  ],
+]
+
 const EMPTY_UNREAD: UnreadMessages = { reply: 0, at: 0, like: 0, sysMsg: 0, total: 0 }
 
-export function TopBar({ settings, user, isHome }: TopBarProps) {
+export function TopBar({ settings, user, isHome, onHiddenChange }: TopBarProps) {
   const [scrolled, setScrolled] = useState(false)
   const [hidden, setHidden] = useState(false)
   const [popover, setPopover] = useState<PopoverType>(null)
+
+  // Moments state + pagination
   const [momentsTab, setMomentsTab] = useState<MomentsTab>('video')
   const [momentItems, setMomentItems] = useState<MomentItem[]>([])
+  const [momentOffset, setMomentOffset] = useState('')
+  const [momentHasMore, setMomentHasMore] = useState(false)
+
+  // Favorites state + pagination
   const [favItems, setFavItems] = useState<FavoriteItem[]>([])
+  const [favPage, setFavPage] = useState(1)
+  const [favMediaId, setFavMediaId] = useState(0)
+  const [favHasMore, setFavHasMore] = useState(false)
+
+  // History state + pagination
   const [historyItems, setHistoryItems] = useState<HistoryItem[]>([])
-  const [watchLaterItems, setWatchLaterItems] = useState<VideoItem[]>([])
+  const [historyCursor, setHistoryCursor] = useState<{ max: number; viewAt: number } | null>(null)
+  const [historyHasMore, setHistoryHasMore] = useState(false)
+
+  // Watch Later state + progressive slice
+  const [watchLaterAll, setWatchLaterAll] = useState<VideoItem[]>([])
+  const [watchLaterVisible, setWatchLaterVisible] = useState(15)
+
   const [unread, setUnread] = useState<UnreadMessages>(EMPTY_UNREAD)
   const [loadingPop, setLoadingPop] = useState(false)
+  const [loadingMorePop, setLoadingMorePop] = useState(false)
 
   const closeTimerRef = useRef<number | null>(null)
   const lastScrollYRef = useRef(0)
 
-  // Fetch unread message count once when logged in
+  useEffect(() => {
+    onHiddenChange?.(hidden)
+  }, [hidden, onHiddenChange])
+
   useEffect(() => {
     if (user.isLogin) {
       getUnreadMessages().then(setUnread)
     }
   }, [user.isLogin])
 
-  // Scroll + auto-hide TopBar logic
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY
@@ -104,16 +183,67 @@ export function TopBar({ settings, user, isHome }: TopBarProps) {
   }, [popover, settings.autoHideTopBar])
 
   const loadMoments = useCallback(
-    async (tab: MomentsTab) => {
-      setLoadingPop(true)
+    async (tab: MomentsTab, reset: boolean, offsetVal = '') => {
+      if (reset) setLoadingPop(true)
+      else setLoadingMorePop(true)
       try {
-        const items = await getMomentsPopoverItems(tab, settings.momentsPopoverFilters)
-        setMomentItems(items)
+        const res = await getMomentsPopoverItems(tab, settings.momentsPopoverFilters, reset ? '' : offsetVal)
+        setMomentOffset(res.nextOffset)
+        setMomentHasMore(res.hasMore)
+        setMomentItems((prev) => {
+          if (reset) return res.items
+          const seen = new Set(prev.map((x) => x.id))
+          return [...prev, ...res.items.filter((x) => !seen.has(x.id))]
+        })
       } finally {
         setLoadingPop(false)
+        setLoadingMorePop(false)
       }
     },
     [settings.momentsPopoverFilters],
+  )
+
+  const loadFavorites = useCallback(
+    async (reset: boolean, nextPage = 1, mediaIdVal = 0) => {
+      if (reset) setLoadingPop(true)
+      else setLoadingMorePop(true)
+      try {
+        const res = await getFavoritesList(user.mid, reset ? 1 : nextPage, reset ? 0 : mediaIdVal)
+        setFavMediaId(res.mediaId)
+        setFavPage(reset ? 1 : nextPage)
+        setFavHasMore(res.hasMore)
+        setFavItems((prev) => {
+          if (reset) return res.items
+          const seen = new Set(prev.map((x) => x.bvid))
+          return [...prev, ...res.items.filter((x) => !seen.has(x.bvid))]
+        })
+      } finally {
+        setLoadingPop(false)
+        setLoadingMorePop(false)
+      }
+    },
+    [user.mid],
+  )
+
+  const loadHistory = useCallback(
+    async (reset: boolean, cursorVal?: { max: number; viewAt: number } | null) => {
+      if (reset) setLoadingPop(true)
+      else setLoadingMorePop(true)
+      try {
+        const res = await getHistoryList(reset ? undefined : cursorVal ?? undefined)
+        setHistoryCursor(res.nextCursor)
+        setHistoryHasMore(res.hasMore)
+        setHistoryItems((prev) => {
+          if (reset) return res.items
+          const seen = new Set(prev.map((x) => `${x.bvid}-${x.viewAt}`))
+          return [...prev, ...res.items.filter((x) => !seen.has(`${x.bvid}-${x.viewAt}`))]
+        })
+      } finally {
+        setLoadingPop(false)
+        setLoadingMorePop(false)
+      }
+    },
+    [],
   )
 
   const cancelClose = () => {
@@ -136,28 +266,35 @@ export function TopBar({ settings, user, isHome }: TopBarProps) {
     setPopover(next)
 
     if (next === 'moments') {
-      loadMoments(momentsTab)
+      loadMoments(momentsTab, true)
     } else if (next === 'favorites') {
-      setLoadingPop(true)
-      try {
-        setFavItems(await getFavoritesList(user.mid))
-      } finally {
-        setLoadingPop(false)
-      }
+      loadFavorites(true)
     } else if (next === 'history') {
-      setLoadingPop(true)
-      try {
-        setHistoryItems(await getHistoryList())
-      } finally {
-        setLoadingPop(false)
-      }
+      loadHistory(true)
     } else if (next === 'watch-later') {
       setLoadingPop(true)
+      setWatchLaterVisible(15)
       try {
-        setWatchLaterItems((await getWatchLaterList()).slice(0, 14))
+        setWatchLaterAll(await getWatchLaterList())
       } finally {
         setLoadingPop(false)
       }
+    }
+  }
+
+  const handlePopoverScroll = (type: 'moments' | 'favorites' | 'history' | 'watch-later', e: Event) => {
+    const el = e.currentTarget as HTMLElement
+    if (!el || loadingPop || loadingMorePop) return
+    if (el.scrollTop + el.clientHeight < el.scrollHeight - 72) return
+
+    if (type === 'moments' && momentHasMore && momentOffset) {
+      loadMoments(momentsTab, false, momentOffset)
+    } else if (type === 'favorites' && favHasMore) {
+      loadFavorites(false, favPage + 1, favMediaId)
+    } else if (type === 'history' && historyHasMore && historyCursor) {
+      loadHistory(false, historyCursor)
+    } else if (type === 'watch-later' && watchLaterVisible < watchLaterAll.length) {
+      setWatchLaterVisible((n) => n + 15)
     }
   }
 
@@ -170,15 +307,49 @@ export function TopBar({ settings, user, isHome }: TopBarProps) {
       class={`bewly-topbar ${scrolled || !isHome ? 'scrolled' : ''} ${hidden ? 'is-hidden' : ''}`}
       onMouseEnter={cancelClose}
     >
-      <a class="bewly-brand" href="https://www.bilibili.com/" title="返回 Bilibili 首页">
-        <img class="bewly-brand-logo" src={brandLogoUrl} alt="Bewly Safari" />
-        <span>Bewly Safari</span>
-      </a>
+      {/* 左上角官方小电视图标 + 悬停 4 列入口弹窗 */}
+      <div class="bewly-brand-slot" onMouseEnter={() => openHoverPopover('channels')} onMouseLeave={scheduleClose}>
+        <a
+          class={`bewly-bili-logo-btn ${popover === 'channels' ? 'active' : ''}`}
+          href="https://www.bilibili.com/"
+          aria-label="返回 Bilibili 首页"
+        >
+          <IconBilibiliLogo size={26} />
+        </a>
 
+        {popover === 'channels' && (
+          <div class="bewly-channels-popover liquid-glass-strong" onMouseEnter={cancelClose}>
+            {CHANNEL_COLUMNS.map((col, colIdx) => (
+              <div key={colIdx} class="bewly-channel-col">
+                {col.map((entry) => (
+                  <a
+                    key={entry.name}
+                    class="bewly-channel-item"
+                    href={entry.url}
+                    target={target}
+                    rel="noopener noreferrer"
+                  >
+                    <span
+                      class="bewly-channel-icon"
+                      style={{ backgroundColor: `color-mix(in srgb, ${entry.color} 18%, transparent)` }}
+                    >
+                      {entry.emoji}
+                    </span>
+                    <span>{entry.name}</span>
+                  </a>
+                ))}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* 视口绝对居中搜索栏 */}
       <div class="bewly-topbar-center">
         {showCenterSearch && <SearchBar openInNewTab={settings.openInNewTab} />}
       </div>
 
+      {/* 右上角原版图标栏（悬停弹窗 + 滚动自动加载更多） */}
       <div class="bewly-topbar-actions" onMouseLeave={scheduleClose}>
         {/* 动态（风车） */}
         <div class="bewly-action-slot" onMouseEnter={() => openHoverPopover('moments')}>
@@ -187,13 +358,18 @@ export function TopBar({ settings, user, isHome }: TopBarProps) {
             href="https://t.bilibili.com/"
             target={target}
             rel="noopener noreferrer"
-            title="动态"
+            aria-label="动态"
           >
             <IconMoments size={19} />
           </a>
 
           {popover === 'moments' && (
-            <div class="bewly-popover liquid-glass-strong" style={{ width: '372px' }} onMouseEnter={cancelClose}>
+            <div
+              class="bewly-popover liquid-glass-strong"
+              style={{ width: '372px' }}
+              onMouseEnter={cancelClose}
+              onScroll={(e) => handlePopoverScroll('moments', e)}
+            >
               <div class="bewly-popover-header">
                 <div class="bewly-popover-tabs">
                   {([
@@ -207,7 +383,7 @@ export function TopBar({ settings, user, isHome }: TopBarProps) {
                       class={`bewly-popover-tab ${momentsTab === t ? 'active' : ''}`}
                       onClick={() => {
                         setMomentsTab(t)
-                        loadMoments(t)
+                        loadMoments(t, true)
                       }}
                     >
                       {label}
@@ -229,12 +405,14 @@ export function TopBar({ settings, user, isHome }: TopBarProps) {
                 <div class="bewly-mini-list">
                   {momentItems.map((item) => (
                     <a key={item.id} class="bewly-moment-item" href={item.url} target={target} rel="noopener noreferrer">
-                      <img
-                        class="bewly-moment-avatar"
-                        src={item.authorFace ? `${item.authorFace}@64w_64h_1c.webp` : brandLogoUrl}
-                        alt={item.author}
-                        referrerPolicy="no-referrer"
-                      />
+                      {item.authorFace && (
+                        <img
+                          class="bewly-moment-avatar"
+                          src={`${item.authorFace}@64w_64h_1c.webp`}
+                          alt={item.author}
+                          referrerPolicy="no-referrer"
+                        />
+                      )}
                       <div class="bewly-mini-meta">
                         <div class="bewly-moment-author">{item.author}</div>
                         <div class="bewly-mini-title">{item.title}</div>
@@ -250,6 +428,8 @@ export function TopBar({ settings, user, isHome }: TopBarProps) {
                       )}
                     </a>
                   ))}
+                  {loadingMorePop && <div class="bewly-popover-more">正在加载更多...</div>}
+                  {!loadingMorePop && !momentHasMore && <div class="bewly-popover-more">没有更多了</div>}
                 </div>
               )}
             </div>
@@ -263,13 +443,17 @@ export function TopBar({ settings, user, isHome }: TopBarProps) {
             href={favUrl}
             target={target}
             rel="noopener noreferrer"
-            title="收藏"
+            aria-label="收藏"
           >
             <IconStar size={19} />
           </a>
 
           {popover === 'favorites' && (
-            <div class="bewly-popover liquid-glass-strong" onMouseEnter={cancelClose}>
+            <div
+              class="bewly-popover liquid-glass-strong"
+              onMouseEnter={cancelClose}
+              onScroll={(e) => handlePopoverScroll('favorites', e)}
+            >
               <div class="bewly-popover-header">
                 <span>默认收藏夹</span>
                 <a class="bewly-popover-link" href={favUrl} target={target} rel="noopener noreferrer">
@@ -283,7 +467,7 @@ export function TopBar({ settings, user, isHome }: TopBarProps) {
               ) : (
                 <div class="bewly-mini-list">
                   {favItems.map((item) => (
-                    <a key={item.id} class="bewly-mini-item" href={item.url} target={target} rel="noopener noreferrer">
+                    <a key={item.bvid} class="bewly-mini-item" href={item.url} target={target} rel="noopener noreferrer">
                       <img class="bewly-mini-thumb" src={`${item.cover}@200w_112h_1c.webp`} alt={item.title} referrerPolicy="no-referrer" />
                       <div class="bewly-mini-meta">
                         <div class="bewly-mini-title">{item.title}</div>
@@ -291,6 +475,8 @@ export function TopBar({ settings, user, isHome }: TopBarProps) {
                       </div>
                     </a>
                   ))}
+                  {loadingMorePop && <div class="bewly-popover-more">正在加载更多...</div>}
+                  {!loadingMorePop && !favHasMore && <div class="bewly-popover-more">没有更多了</div>}
                 </div>
               )}
             </div>
@@ -304,13 +490,17 @@ export function TopBar({ settings, user, isHome }: TopBarProps) {
             href="https://www.bilibili.com/account/history"
             target={target}
             rel="noopener noreferrer"
-            title="历史记录"
+            aria-label="历史记录"
           >
             <IconClock size={19} />
           </a>
 
           {popover === 'history' && (
-            <div class="bewly-popover liquid-glass-strong" onMouseEnter={cancelClose}>
+            <div
+              class="bewly-popover liquid-glass-strong"
+              onMouseEnter={cancelClose}
+              onScroll={(e) => handlePopoverScroll('history', e)}
+            >
               <div class="bewly-popover-header">
                 <span>观看历史</span>
                 <a class="bewly-popover-link" href="https://www.bilibili.com/account/history" target={target} rel="noopener noreferrer">
@@ -324,7 +514,7 @@ export function TopBar({ settings, user, isHome }: TopBarProps) {
               ) : (
                 <div class="bewly-mini-list">
                   {historyItems.map((item) => (
-                    <a key={item.bvid + item.viewAt} class="bewly-mini-item" href={item.url} target={target} rel="noopener noreferrer">
+                    <a key={`${item.bvid}-${item.viewAt}`} class="bewly-mini-item" href={item.url} target={target} rel="noopener noreferrer">
                       <img class="bewly-mini-thumb" src={`${item.cover}@200w_112h_1c.webp`} alt={item.title} referrerPolicy="no-referrer" />
                       <div class="bewly-mini-meta">
                         <div class="bewly-mini-title">{item.title}</div>
@@ -332,6 +522,8 @@ export function TopBar({ settings, user, isHome }: TopBarProps) {
                       </div>
                     </a>
                   ))}
+                  {loadingMorePop && <div class="bewly-popover-more">正在加载更多...</div>}
+                  {!loadingMorePop && !historyHasMore && <div class="bewly-popover-more">没有更多了</div>}
                 </div>
               )}
             </div>
@@ -345,13 +537,17 @@ export function TopBar({ settings, user, isHome }: TopBarProps) {
             href="https://www.bilibili.com/watchlater/#/list"
             target={target}
             rel="noopener noreferrer"
-            title="稍后再看"
+            aria-label="稍后再看"
           >
             <IconWatchLater size={19} />
           </a>
 
           {popover === 'watch-later' && (
-            <div class="bewly-popover liquid-glass-strong" onMouseEnter={cancelClose}>
+            <div
+              class="bewly-popover liquid-glass-strong"
+              onMouseEnter={cancelClose}
+              onScroll={(e) => handlePopoverScroll('watch-later', e)}
+            >
               <div class="bewly-popover-header">
                 <span>稍后再看</span>
                 <a class="bewly-popover-link" href="https://www.bilibili.com/watchlater/#/list" target={target} rel="noopener noreferrer">
@@ -360,11 +556,11 @@ export function TopBar({ settings, user, isHome }: TopBarProps) {
               </div>
               {loadingPop ? (
                 <div class="bewly-popover-empty">加载中...</div>
-              ) : watchLaterItems.length === 0 ? (
+              ) : watchLaterAll.length === 0 ? (
                 <div class="bewly-popover-empty">{user.isLogin ? '稍后再看列表为空' : '登录后查看稍后再看'}</div>
               ) : (
                 <div class="bewly-mini-list">
-                  {watchLaterItems.map((item) => (
+                  {watchLaterAll.slice(0, watchLaterVisible).map((item) => (
                     <a key={item.bvid} class="bewly-mini-item" href={item.url} target={target} rel="noopener noreferrer">
                       <img class="bewly-mini-thumb" src={`${item.pic}@200w_112h_1c.webp`} alt={item.title} referrerPolicy="no-referrer" />
                       <div class="bewly-mini-meta">
@@ -373,6 +569,7 @@ export function TopBar({ settings, user, isHome }: TopBarProps) {
                       </div>
                     </a>
                   ))}
+                  {watchLaterVisible >= watchLaterAll.length && <div class="bewly-popover-more">共 {watchLaterAll.length} 个视频</div>}
                 </div>
               )}
             </div>
@@ -386,7 +583,7 @@ export function TopBar({ settings, user, isHome }: TopBarProps) {
             href="https://member.bilibili.com/platform/home"
             target={target}
             rel="noopener noreferrer"
-            title="创作中心"
+            aria-label="创作中心"
           >
             <IconLightbulb size={19} />
           </a>
@@ -423,7 +620,7 @@ export function TopBar({ settings, user, isHome }: TopBarProps) {
             href="https://member.bilibili.com/platform/upload/video/frame"
             target={target}
             rel="noopener noreferrer"
-            title="投稿"
+            aria-label="投稿"
           >
             <IconUpload size={18} />
           </a>
@@ -458,7 +655,7 @@ export function TopBar({ settings, user, isHome }: TopBarProps) {
             href="https://message.bilibili.com/"
             target={target}
             rel="noopener noreferrer"
-            title="消息"
+            aria-label="消息"
           >
             <IconBell size={19} />
             {unread.total > 0 && (
@@ -503,7 +700,7 @@ export function TopBar({ settings, user, isHome }: TopBarProps) {
             href={user.isLogin ? `https://space.bilibili.com/${user.mid}` : 'https://passport.bilibili.com/login'}
             target={target}
             rel="noopener noreferrer"
-            title={user.isLogin ? user.uname : '登录 Bilibili'}
+            aria-label={user.isLogin ? user.uname : '登录 Bilibili'}
           >
             {user.isLogin && user.face ? (
               <img src={`${user.face}@72w_72h_1c.webp`} alt={user.uname} referrerPolicy="no-referrer" />

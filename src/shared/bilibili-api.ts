@@ -350,8 +350,18 @@ export async function toggleWatchLater(aid: number, add: boolean): Promise<boole
   return res.code === 0
 }
 
-export async function getHistoryList(): Promise<HistoryItem[]> {
+export async function getHistoryList(cursor?: { max: number; viewAt: number }): Promise<{
+  items: HistoryItem[]
+  nextCursor: { max: number; viewAt: number } | null
+  hasMore: boolean
+}> {
+  const params = new URLSearchParams({ ps: '18', type: 'archive' })
+  if (cursor && cursor.max > 0) {
+    params.set('max', String(cursor.max))
+    params.set('view_at', String(cursor.viewAt))
+  }
   const res = await fetchJson<BiliResponse<{
+    cursor?: { max: number; view_at: number; ps: number }
     list?: Array<{
       title: string
       cover: string
@@ -361,9 +371,10 @@ export async function getHistoryList(): Promise<HistoryItem[]> {
       view_at: number
       history?: { bvid?: string; business?: string }
     }>
-  }>>('https://api.bilibili.com/x/web-interface/history/cursor?ps=15&type=archive')
+  }>>(`https://api.bilibili.com/x/web-interface/history/cursor?${params.toString()}`)
 
-  return (res.data?.list ?? [])
+  const list = res.data?.list ?? []
+  const items = list
     .filter((item) => item.history?.bvid)
     .map((item) => ({
       title: item.title,
@@ -375,6 +386,14 @@ export async function getHistoryList(): Promise<HistoryItem[]> {
       viewAt: item.view_at ?? 0,
       url: `https://www.bilibili.com/video/${item.history!.bvid!}`,
     }))
+
+  const nextMax = res.data?.cursor?.max ?? 0
+  const nextViewAt = res.data?.cursor?.view_at ?? 0
+  return {
+    items,
+    nextCursor: nextMax > 0 ? { max: nextMax, viewAt: nextViewAt } : null,
+    hasMore: list.length > 0 && nextMax > 0,
+  }
 }
 
 export async function getSearchSuggestions(term: string): Promise<SearchSuggestion[]> {
@@ -410,7 +429,8 @@ export async function getHotSearches(): Promise<HotSearchItem[]> {
 export async function getMomentsPopoverItems(
   tab: 'video' | 'live' | 'article',
   filters: MomentsFilterType[],
-): Promise<MomentItem[]> {
+  offset = '',
+): Promise<{ items: MomentItem[]; nextOffset: string; hasMore: boolean }> {
   if (tab === 'live') {
     try {
       const res = await fetchJson<BiliResponse<{
@@ -425,7 +445,7 @@ export async function getMomentsPopoverItems(
           }>
         }
       }>>('https://api.bilibili.com/x/polymer/web-dynamic/v1/portal')
-      return (res.data?.live_users?.items ?? []).slice(0, 15).map((u) => ({
+      const items: MomentItem[] = (res.data?.live_users?.items ?? []).map((u) => ({
         id: `live-${u.room_id}`,
         type: 'live',
         author: u.uname,
@@ -434,8 +454,9 @@ export async function getMomentsPopoverItems(
         pubTimeText: '直播中',
         url: u.jump_url ? normalizeUrl(u.jump_url) : `https://live.bilibili.com/${u.room_id}`,
       }))
+      return { items, nextOffset: '', hasMore: false }
     } catch {
-      return []
+      return { items: [], nextOffset: '', hasMore: false }
     }
   }
 
@@ -445,7 +466,12 @@ export async function getMomentsPopoverItems(
     filters[0] === 'video-post'
 
   const queryType = tab === 'article' ? 'article' : onlyVideoPost ? 'video' : 'all'
+  const params = new URLSearchParams({ type: queryType, features: 'itemOpusStyle' })
+  if (offset) params.set('offset', offset)
+
   const res = await fetchJson<BiliResponse<{
+    has_more?: boolean
+    offset?: string
     items?: Array<{
       id_str: string
       type: string
@@ -473,7 +499,7 @@ export async function getMomentsPopoverItems(
         }
       }
     }>
-  }>>(`https://api.bilibili.com/x/polymer/web-dynamic/v1/feed/all?type=${queryType}&features=itemOpusStyle`)
+  }>>(`https://api.bilibili.com/x/polymer/web-dynamic/v1/feed/all?${params.toString()}`)
 
   const result: MomentItem[] = []
   for (const item of res.data?.items ?? []) {
@@ -505,7 +531,6 @@ export async function getMomentsPopoverItems(
       continue
     }
 
-    // Classify video tab items according to user's filter rules
     let kind: 'video-post' | 'dynamic-video' | 'dynamic' = 'dynamic'
     if (item.type === 'DYNAMIC_TYPE_AV') {
       kind = 'video-post'
@@ -553,19 +578,31 @@ export async function getMomentsPopoverItems(
     })
   }
 
-  return result.slice(0, 20)
+  return {
+    items: result,
+    nextOffset: res.data?.offset ?? '',
+    hasMore: Boolean(res.data?.has_more),
+  }
 }
 
-export async function getFavoritesList(mid: number): Promise<FavoriteItem[]> {
-  if (!mid) return []
+export async function getFavoritesList(
+  mid: number,
+  pn = 1,
+  mediaId?: number,
+): Promise<{ items: FavoriteItem[]; mediaId: number; hasMore: boolean }> {
+  if (!mid) return { items: [], mediaId: 0, hasMore: false }
   try {
-    const folders = await fetchJson<BiliResponse<{
-      list?: Array<{ id: number; title: string }>
-    }>>(`https://api.bilibili.com/x/v3/fav/folder/created/list-all?up_mid=${mid}`)
-    const defaultFolder = folders.data?.list?.[0]
-    if (!defaultFolder?.id) return []
+    let targetMediaId = mediaId ?? 0
+    if (!targetMediaId) {
+      const folders = await fetchJson<BiliResponse<{
+        list?: Array<{ id: number; title: string }>
+      }>>(`https://api.bilibili.com/x/v3/fav/folder/created/list-all?up_mid=${mid}`)
+      targetMediaId = folders.data?.list?.[0]?.id ?? 0
+    }
+    if (!targetMediaId) return { items: [], mediaId: 0, hasMore: false }
 
     const res = await fetchJson<BiliResponse<{
+      has_more?: boolean
       medias?: Array<{
         id: number
         bvid: string
@@ -573,9 +610,9 @@ export async function getFavoritesList(mid: number): Promise<FavoriteItem[]> {
         cover: string
         upper?: { name: string }
       }>
-    }>>(`https://api.bilibili.com/x/v3/fav/resource/list?media_id=${defaultFolder.id}&pn=1&ps=15&platform=web`)
+    }>>(`https://api.bilibili.com/x/v3/fav/resource/list?media_id=${targetMediaId}&pn=${pn}&ps=15&platform=web`)
 
-    return (res.data?.medias ?? [])
+    const items = (res.data?.medias ?? [])
       .filter((m) => m.bvid)
       .map((m) => ({
         id: m.id,
@@ -585,8 +622,14 @@ export async function getFavoritesList(mid: number): Promise<FavoriteItem[]> {
         author: m.upper?.name ?? 'UP主',
         url: `https://www.bilibili.com/video/${m.bvid}`,
       }))
+
+    return {
+      items,
+      mediaId: targetMediaId,
+      hasMore: Boolean(res.data?.has_more),
+    }
   } catch {
-    return []
+    return { items: [], mediaId: 0, hasMore: false }
   }
 }
 
