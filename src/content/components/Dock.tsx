@@ -44,7 +44,8 @@ export function Dock({ settings, isDark, isHome, user, onToggleTheme, onOpenSett
     <>
       {settings.dockPosition === 'bottom' && <div class="bewly-bottom-dock-backdrop" aria-hidden="true" />}
       <div class={`bewly-dock-stack pos-${settings.dockPosition} ${settings.autoHideDock ? 'auto-hide' : ''}`}>
-      <nav class={`bewly-dock liquid-glass pos-${settings.dockPosition}`} aria-label="Bewly 快捷导航栏">
+        <div class={`bewly-dock-inner pos-${settings.dockPosition}`}>
+        <nav class={`bewly-dock liquid-glass pos-${settings.dockPosition}`} aria-label="Bewly 快捷导航栏">
         <a class={`bewly-dock-item ${isHome ? 'active' : ''}`} href="https://www.bilibili.com/" aria-label="首页">
           <IconHome size={21} filled={isHome} />
           <span class="bewly-dock-tooltip">首页</span>
@@ -110,6 +111,7 @@ export function Dock({ settings, isDark, isHome, user, onToggleTheme, onOpenSett
           <span class="bewly-dock-tooltip">回到顶部</span>
         </button>
       )}
+        </div>
       </div>
     </>
   )

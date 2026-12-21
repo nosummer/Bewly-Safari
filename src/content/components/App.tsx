@@ -142,7 +142,6 @@ export function App({ hostElement, isHomePage }: AppProps) {
           refreshSignal={refreshSignal}
           onChangeTabLayout={(tabId, cardLayout) =>
             updateSettings({
-              cardLayout,
               tabCardLayouts: { ...(settings.tabCardLayouts ?? {}), [tabId]: cardLayout },
             })
           }

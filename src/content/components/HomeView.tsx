@@ -181,7 +181,7 @@ export function HomeView({
 
   const hasHero = settings.showGreeting || settings.showSearchOnHome
   const maskAlpha = settings.wallpaperMode === 'custom' ? settings.wallpaperMaskOpacity / 100 : 0
-  const layout = settings.tabCardLayouts?.[activeTab] ?? settings.cardLayout ?? 'grid'
+  const layout = settings.tabCardLayouts?.[activeTab] ?? 'grid'
   const gridColClass =
     layout === 'list'
       ? 'layout-list'

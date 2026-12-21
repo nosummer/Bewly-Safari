@@ -682,64 +682,78 @@ a {
   mask-image: linear-gradient(0deg, #000 0%, #000 36%, rgba(0, 0, 0, 0.45) 70%, transparent 100%);
 }
 
-/* Floating Dock Stack (Dock Pill + Separate Circular Refresh & Back-to-Top FABs like 图四) */
+/* Floating Dock Stack: stationary edge-to-dock hover zone prevents auto-hide flicker */
 .bewly-dock-stack {
   position: fixed;
   z-index: 2147483050;
+  display: flex;
+  align-items: center;
+}
+
+.bewly-dock-stack.pos-left {
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 12px 12px 12px 16px;
+}
+
+.bewly-dock-stack.pos-right {
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 12px 16px 12px 12px;
+}
+
+.bewly-dock-stack.pos-bottom {
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 12px 18px 12px;
+}
+
+.bewly-dock-inner {
   display: flex;
   align-items: center;
   gap: 10px;
   transition: transform 280ms var(--bewly-spring), opacity 220ms ease;
 }
 
-.bewly-dock-stack.pos-left {
-  left: 16px;
-  top: 50%;
-  transform: translateY(-50%);
+.bewly-dock-inner.pos-left,
+.bewly-dock-inner.pos-right {
   flex-direction: column;
 }
 
-.bewly-dock-stack.pos-right {
-  right: 16px;
-  top: 50%;
-  transform: translateY(-50%);
-  flex-direction: column;
-}
-
-.bewly-dock-stack.pos-bottom {
-  bottom: 18px;
-  left: 50%;
-  transform: translateX(-50%);
+.bewly-dock-inner.pos-bottom {
   flex-direction: row;
 }
 
-.bewly-dock-stack.auto-hide.pos-left {
-  transform: translate(-74%, -50%);
-  opacity: 0.4;
+.bewly-dock-stack.auto-hide.pos-left .bewly-dock-inner {
+  transform: translateX(calc(-100% + 12px));
+  opacity: 0.42;
 }
 
-.bewly-dock-stack.auto-hide.pos-left:hover {
-  transform: translate(0, -50%);
+.bewly-dock-stack.auto-hide.pos-left:hover .bewly-dock-inner {
+  transform: translateX(0);
   opacity: 1;
 }
 
-.bewly-dock-stack.auto-hide.pos-right {
-  transform: translate(74%, -50%);
-  opacity: 0.4;
+.bewly-dock-stack.auto-hide.pos-right .bewly-dock-inner {
+  transform: translateX(calc(100% - 12px));
+  opacity: 0.42;
 }
 
-.bewly-dock-stack.auto-hide.pos-right:hover {
-  transform: translate(0, -50%);
+.bewly-dock-stack.auto-hide.pos-right:hover .bewly-dock-inner {
+  transform: translateX(0);
   opacity: 1;
 }
 
-.bewly-dock-stack.auto-hide.pos-bottom {
-  transform: translate(-50%, 74%);
-  opacity: 0.4;
+.bewly-dock-stack.auto-hide.pos-bottom .bewly-dock-inner {
+  transform: translateY(calc(100% - 12px));
+  opacity: 0.42;
 }
 
-.bewly-dock-stack.auto-hide.pos-bottom:hover {
-  transform: translate(-50%, 0);
+.bewly-dock-stack.auto-hide.pos-bottom:hover .bewly-dock-inner {
+  transform: translateY(0);
   opacity: 1;
 }
 
