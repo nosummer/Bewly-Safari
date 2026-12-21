@@ -54,6 +54,8 @@ jobs:
           APP="build-derived/Build/Products/Release/Bewly Safari.app"
           cp safari/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
           cp safari/AppIcon-512.png "$APP/Contents/Resources/Icon.png"
+          plutil -remove CFBundleIconName "$APP/Contents/Info.plist" || true
+          plutil -replace CFBundleIconFile -string "AppIcon" "$APP/Contents/Info.plist"
           xattr -cr "$APP"
           codesign --force --sign - --entitlements safari/entitlements.plist "$APP/Contents/PlugIns/Bewly Safari Extension.appex"
           codesign --force --sign - --entitlements safari/entitlements.plist "$APP"

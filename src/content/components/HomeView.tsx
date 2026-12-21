@@ -175,6 +175,7 @@ export function HomeView({
     wallpaperStyle.backgroundImage = isDark ? preset.dark : preset.light
   }
 
+  const hasHero = settings.showGreeting || settings.showSearchOnHome
   const maskAlpha = settings.wallpaperMode === 'custom' ? settings.wallpaperMaskOpacity / 100 : 0
   const layout = settings.cardLayout ?? 'grid'
   const gridColClass =
@@ -182,14 +183,14 @@ export function HomeView({
       ? 'layout-list'
       : layout === 'compact'
         ? 'layout-compact'
-        : settings.gridColumns >= 3 && settings.gridColumns <= 5
+        : settings.gridColumns >= 4 && settings.gridColumns <= 6
           ? `cols-${settings.gridColumns}`
           : ''
 
   const visibleVideos = videos.filter((v) => !dismissedIds.has(v.id))
 
   return (
-    <main class="bewly-home-root">
+    <main class={`bewly-home-root ${hasHero ? '' : 'no-hero'}`}>
       <div class="bewly-wallpaper-layer" style={wallpaperStyle} />
       {maskAlpha > 0 && (
         <div

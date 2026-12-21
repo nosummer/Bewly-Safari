@@ -306,14 +306,14 @@ export function SettingsModal({ settings, isDark, onUpdate, onReset, onClose }: 
               <div class="bewly-setting-row">
                 <div class="bewly-setting-label">
                   <strong>视频网格列数</strong>
-                  <span>自动适配窗口宽度，或固定 3~5 列</span>
+                  <span>自动适配窗口宽度，或固定 4~6 列</span>
                 </div>
                 <div class="bewly-segmented">
                   {[
                     [0, '自动'],
-                    [3, '3列'],
                     [4, '4列'],
                     [5, '5列'],
+                    [6, '6列'],
                   ].map(([cols, label]) => (
                     <button
                       key={cols}

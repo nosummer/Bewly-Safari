@@ -17,7 +17,7 @@
   --bewly-border: rgba(0, 0, 0, 0.09);
   --bewly-border-highlight: rgba(255, 255, 255, 0.85);
   --bewly-glass-sheen: linear-gradient(145deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 48%, rgba(255, 255, 255, 0.34) 100%);
-  --bewly-topbar-grad: linear-gradient(180deg, rgba(244, 246, 250, 0.92) 0%, rgba(244, 246, 250, 0.62) 64%, rgba(244, 246, 250, 0) 100%);
+  --bewly-topbar-grad: linear-gradient(180deg, rgba(244, 246, 250, 0.92) 0%, rgba(244, 246, 250, 0.72) 40%, rgba(244, 246, 250, 0.34) 72%, rgba(244, 246, 250, 0) 100%);
   --bewly-tooltip-bg: #1d1d1f;
   --bewly-tooltip-text: #ffffff;
   --bewly-text: #1d1d1f;
@@ -54,7 +54,7 @@
   --bewly-border: rgba(255, 255, 255, 0.14);
   --bewly-border-highlight: rgba(255, 255, 255, 0.28);
   --bewly-glass-sheen: linear-gradient(145deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.03) 45%, rgba(255, 255, 255, 0.1) 100%);
-  --bewly-topbar-grad: linear-gradient(180deg, rgba(13, 16, 22, 0.92) 0%, rgba(13, 16, 22, 0.64) 64%, rgba(13, 16, 22, 0) 100%);
+  --bewly-topbar-grad: linear-gradient(180deg, rgba(13, 16, 22, 0.92) 0%, rgba(13, 16, 22, 0.74) 40%, rgba(13, 16, 22, 0.36) 72%, rgba(13, 16, 22, 0) 100%);
   --bewly-tooltip-bg: #ffffff;
   --bewly-tooltip-text: #111318;
   --bewly-text: #f5f5f7;
@@ -135,7 +135,8 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 24px;
+  /* Left padding 42px + 4px wrap + 38px logo + 8px gap = 92px -> aligns Bewly Safari text with Home tabs */
+  padding: 0 24px 0 42px;
   background: transparent;
   transform: translateY(0);
   transition: transform 320ms var(--bewly-spring);
@@ -144,16 +145,16 @@ a {
 .bewly-topbar::before {
   content: "";
   position: absolute;
-  inset: 0 0 -18px 0;
+  inset: 0 0 -54px 0;
   z-index: -1;
   pointer-events: none;
   opacity: 0;
   background: var(--bewly-topbar-grad);
-  -webkit-backdrop-filter: blur(20px) saturate(170%);
-  backdrop-filter: blur(20px) saturate(170%);
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 68%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 68%, transparent 100%);
-  transition: opacity 260ms ease;
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 36%, rgba(0, 0, 0, 0.5) 70%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 36%, rgba(0, 0, 0, 0.5) 70%, transparent 100%);
+  transition: opacity 280ms ease;
 }
 
 .bewly-topbar.scrolled::before {
@@ -839,6 +840,11 @@ a {
   color: var(--bewly-text);
 }
 
+/* When hero greeting & search are hidden, start tabs at exact sticky top (72px) so zero jump on scroll */
+.bewly-home-root.no-hero {
+  padding-top: 72px;
+}
+
 .bewly-wallpaper-layer {
   position: fixed;
   inset: 0;
@@ -1003,9 +1009,9 @@ a {
   gap: 14px;
 }
 
-.bewly-video-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .bewly-video-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .bewly-video-grid.cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.bewly-video-grid.cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 
 .bewly-card.layout-list {
   flex-direction: row;
@@ -1237,11 +1243,16 @@ a {
   border-radius: 26px;
   display: grid;
   grid-template-columns: 210px 1fr;
+  grid-template-rows: minmax(0, 1fr);
   overflow: hidden;
   animation: bewly-pop-in 240ms var(--bewly-spring);
 }
 
 .bewly-modal-sidebar {
+  min-height: 0;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 20px 12px;
   border-right: 1px solid var(--bewly-border);
   display: flex;
@@ -1284,6 +1295,8 @@ a {
 }
 
 .bewly-modal-content {
+  min-height: 0;
+  height: 100%;
   padding: 22px 26px;
   overflow-y: auto;
   overscroll-behavior: contain;

@@ -379,7 +379,7 @@ export function TopBar({ settings, user, isHome, onHiddenChange }: TopBarProps) 
             rel="noopener noreferrer"
             aria-label="动态"
           >
-            <IconMoments size={19} />
+            <IconMoments size={21} />
           </a>
 
           {popover === 'moments' && (
@@ -465,7 +465,7 @@ export function TopBar({ settings, user, isHome, onHiddenChange }: TopBarProps) 
             rel="noopener noreferrer"
             aria-label="收藏"
           >
-            <IconStar size={19} />
+            <IconStar size={21} />
           </a>
 
           {popover === 'favorites' && (
@@ -513,7 +513,7 @@ export function TopBar({ settings, user, isHome, onHiddenChange }: TopBarProps) 
             rel="noopener noreferrer"
             aria-label="历史记录"
           >
-            <IconClock size={19} />
+            <IconClock size={21} />
           </a>
 
           {popover === 'history' && (
@@ -561,7 +561,7 @@ export function TopBar({ settings, user, isHome, onHiddenChange }: TopBarProps) 
             rel="noopener noreferrer"
             aria-label="稍后再看"
           >
-            <IconWatchLater size={19} />
+            <IconWatchLater size={21} />
           </a>
 
           {popover === 'watch-later' && (
@@ -608,7 +608,7 @@ export function TopBar({ settings, user, isHome, onHiddenChange }: TopBarProps) 
             rel="noopener noreferrer"
             aria-label="创作中心"
           >
-            <IconLightbulb size={19} />
+            <IconLightbulb size={21} />
           </a>
 
           {popover === 'creator' && (
@@ -645,7 +645,7 @@ export function TopBar({ settings, user, isHome, onHiddenChange }: TopBarProps) 
             rel="noopener noreferrer"
             aria-label="投稿"
           >
-            <IconUpload size={18} />
+            <IconUpload size={20} />
           </a>
 
           {popover === 'upload' && (
@@ -680,7 +680,7 @@ export function TopBar({ settings, user, isHome, onHiddenChange }: TopBarProps) 
             rel="noopener noreferrer"
             aria-label="消息"
           >
-            <IconBell size={19} />
+            <IconBell size={21} />
             {unread.total > 0 && (
               <span class="bewly-unread-badge">{unread.total > 99 ? '99+' : unread.total}</span>
             )}
