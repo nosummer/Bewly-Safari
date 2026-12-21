@@ -128,7 +128,34 @@ a {
     inset 0 -1px 1px rgba(0, 0, 0, 0.14);
 }
 
-/* TopBar: Gradient frosted edge (no harsh white bar) + Viewport-centered SearchBar */
+/* Separate gradient backdrop below sticky Home tabs (2147482890 < 2147482900) so tabs stay crisp on top */
+.bewly-topbar-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 122px;
+  z-index: 2147482890;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(0);
+  background: var(--bewly-topbar-grad);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 36%, rgba(0, 0, 0, 0.5) 70%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 36%, rgba(0, 0, 0, 0.5) 70%, transparent 100%);
+  transition: opacity 280ms ease, transform 320ms var(--bewly-spring);
+}
+
+.bewly-topbar-backdrop.scrolled {
+  opacity: 1;
+}
+
+.bewly-topbar-backdrop.is-hidden {
+  transform: translateY(-108%);
+}
+
+/* TopBar: Interactive layer above sticky tabs so popovers & search dropdowns are never clipped */
 .bewly-topbar {
   position: fixed;
   top: 0;
@@ -144,25 +171,6 @@ a {
   background: transparent;
   transform: translateY(0);
   transition: transform 320ms var(--bewly-spring);
-}
-
-.bewly-topbar::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 -54px 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0;
-  background: var(--bewly-topbar-grad);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 36%, rgba(0, 0, 0, 0.5) 70%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 36%, rgba(0, 0, 0, 0.5) 70%, transparent 100%);
-  transition: opacity 280ms ease;
-}
-
-.bewly-topbar.scrolled::before {
-  opacity: 1;
 }
 
 .bewly-topbar.is-hidden {

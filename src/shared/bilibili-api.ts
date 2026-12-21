@@ -689,6 +689,74 @@ export async function getBangumiVideos(): Promise<VideoItem[]> {
 }
 
 export async function getLiveVideos(page = 1): Promise<VideoItem[]> {
+  const results: VideoItem[] = []
+  const seen = new Set<string>()
+
+  const pushRoom = (room: {
+    roomid: number
+    uid?: number
+    title: string
+    uname: string
+    face?: string
+    cover?: string
+    online?: number
+    areaName?: string
+  }) => {
+    const key = `live-${room.roomid}`
+    if (!room.roomid || seen.has(key)) return
+    seen.add(key)
+    results.push({
+      id: `live-room-${room.roomid}`,
+      aid: 0,
+      bvid: key,
+      title: room.title || `${room.uname} 正在直播`,
+      pic: normalizeUrl(room.cover),
+      duration: 0,
+      author: room.uname || '主播',
+      authorMid: room.uid ?? 0,
+      authorFace: normalizeUrl(room.face),
+      views: room.online ?? 0,
+      danmaku: 0,
+      rcmdReason: room.areaName || '直播中',
+      url: `https://live.bilibili.com/${room.roomid}`,
+    })
+  }
+
+  // Page 1: Try recommended live rooms first (works for both logged-in & guest users)
+  if (page === 1) {
+    try {
+      const rec = await fetchJson<BiliResponse<{
+        recommend_room_list?: Array<{
+          roomid: number
+          uid: number
+          title: string
+          uname: string
+          face: string
+          cover?: string
+          keyframe?: string
+          online: number
+          area_v2_name?: string
+        }>
+      }>>('https://api.live.bilibili.com/xlive/web-interface/v1/webMain/getMoreRecList?platform=web')
+
+      for (const r of rec.data?.recommend_room_list ?? []) {
+        pushRoom({
+          roomid: r.roomid,
+          uid: r.uid,
+          title: r.title,
+          uname: r.uname,
+          face: r.face,
+          cover: r.cover || r.keyframe,
+          online: r.online,
+          areaName: r.area_v2_name,
+        })
+      }
+    } catch {
+      // fallback below
+    }
+  }
+
+  // Paginated hot live rooms across all areas (parent_area_id=0&area_id=0)
   try {
     const res = await fetchJson<BiliResponse<{
       list?: Array<{
@@ -703,26 +771,27 @@ export async function getLiveVideos(page = 1): Promise<VideoItem[]> {
         online: number
         area_name?: string
       }>
-    }>>(`https://api.live.bilibili.com/xlive/web-interface/v1/second/getListByArea?platform=web&sort=online&page_size=20&page=${page}`)
+    }>>(
+      `https://api.live.bilibili.com/xlive/web-interface/v1/second/getListByArea?platform=web&sort=online&page_size=20&page=${page}&parent_area_id=0&area_id=0`,
+    )
 
-    return (res.data?.list ?? []).map((room) => ({
-      id: `live-room-${room.roomid}`,
-      aid: 0,
-      bvid: `live-${room.roomid}`,
-      title: room.title,
-      pic: normalizeUrl(room.cover || room.user_cover || room.system_cover),
-      duration: 0,
-      author: room.uname,
-      authorMid: room.uid,
-      authorFace: normalizeUrl(room.face),
-      views: room.online ?? 0,
-      danmaku: 0,
-      rcmdReason: room.area_name || '直播中',
-      url: `https://live.bilibili.com/${room.roomid}`,
-    }))
+    for (const r of res.data?.list ?? []) {
+      pushRoom({
+        roomid: r.roomid,
+        uid: r.uid,
+        title: r.title,
+        uname: r.uname,
+        face: r.face,
+        cover: r.cover || r.user_cover || r.system_cover,
+        online: r.online,
+        areaName: r.area_name,
+      })
+    }
   } catch {
-    return []
+    // ignore if area endpoint fails
   }
+
+  return results
 }
 
 export function formatCount(num: number): string {

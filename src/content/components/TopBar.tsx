@@ -319,10 +319,15 @@ export function TopBar({ settings, user, isHome, onHiddenChange }: TopBarProps) 
   const favUrl = user.isLogin ? `https://space.bilibili.com/${user.mid}/favlist` : 'https://www.bilibili.com/account/favlist'
 
   return (
-    <header
-      class={`bewly-topbar ${scrolled || !isHome ? 'scrolled' : ''} ${hidden ? 'is-hidden' : ''}`}
-      onMouseEnter={cancelClose}
-    >
+    <>
+      <div
+        class={`bewly-topbar-backdrop ${scrolled || !isHome ? 'scrolled' : ''} ${hidden ? 'is-hidden' : ''}`}
+        aria-hidden="true"
+      />
+      <header
+        class={`bewly-topbar ${scrolled || !isHome ? 'scrolled' : ''} ${hidden ? 'is-hidden' : ''}`}
+        onMouseEnter={cancelClose}
+      >
       {/* 左上角官方 Bilibili 小电视图标 + 软件名 + 悬停 4 列入口弹窗 */}
       <div class="bewly-brand-slot" onMouseEnter={() => openHoverPopover('channels')} onMouseLeave={scheduleClose}>
         <a
@@ -774,6 +779,7 @@ export function TopBar({ settings, user, isHome, onHiddenChange }: TopBarProps) 
           )}
         </div>
       </div>
-    </header>
+      </header>
+    </>
   )
 }

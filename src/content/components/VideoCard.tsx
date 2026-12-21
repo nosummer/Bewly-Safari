@@ -64,7 +64,11 @@ export function VideoCard({ video, openInNewTab, layout = 'grid', onNotify, onDi
     }
   }
 
-  const thumbUrl = video.pic ? `${video.pic}@672w_378h_1c_!web-home-common-cover.webp` : ''
+  const thumbUrl = video.pic
+    ? video.bvid.startsWith('live-')
+      ? video.pic
+      : `${video.pic}@672w_378h_1c.webp`
+    : ''
 
   return (
     <article class={`bewly-card layout-${layout}`}>
