@@ -18,6 +18,8 @@
   --bewly-border-highlight: rgba(255, 255, 255, 0.85);
   --bewly-glass-sheen: linear-gradient(145deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 48%, rgba(255, 255, 255, 0.34) 100%);
   --bewly-topbar-grad: linear-gradient(180deg, rgba(244, 246, 250, 0.92) 0%, rgba(244, 246, 250, 0.72) 40%, rgba(244, 246, 250, 0.34) 72%, rgba(244, 246, 250, 0) 100%);
+  --bewly-bottom-grad: linear-gradient(0deg, rgba(244, 246, 250, 0.92) 0%, rgba(244, 246, 250, 0.72) 42%, rgba(244, 246, 250, 0.32) 74%, rgba(244, 246, 250, 0) 100%);
+  --bewly-popover-head-grad: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.78) 62%, rgba(255, 255, 255, 0) 100%);
   --bewly-tooltip-bg: #1d1d1f;
   --bewly-tooltip-text: #ffffff;
   --bewly-text: #1d1d1f;
@@ -55,6 +57,8 @@
   --bewly-border-highlight: rgba(255, 255, 255, 0.28);
   --bewly-glass-sheen: linear-gradient(145deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.03) 45%, rgba(255, 255, 255, 0.1) 100%);
   --bewly-topbar-grad: linear-gradient(180deg, rgba(13, 16, 22, 0.92) 0%, rgba(13, 16, 22, 0.74) 40%, rgba(13, 16, 22, 0.36) 72%, rgba(13, 16, 22, 0) 100%);
+  --bewly-bottom-grad: linear-gradient(0deg, rgba(13, 16, 22, 0.92) 0%, rgba(13, 16, 22, 0.74) 42%, rgba(13, 16, 22, 0.34) 74%, rgba(13, 16, 22, 0) 100%);
+  --bewly-popover-head-grad: linear-gradient(180deg, rgba(26, 30, 40, 0.96) 0%, rgba(26, 30, 40, 0.8) 62%, rgba(26, 30, 40, 0) 100%);
   --bewly-tooltip-bg: #ffffff;
   --bewly-tooltip-text: #111318;
   --bewly-text: #f5f5f7;
@@ -385,19 +389,36 @@ a {
   overflow-y: auto;
   overscroll-behavior: contain;
   border-radius: var(--bewly-radius-lg);
-  padding: 14px;
+  padding: 0 14px 14px;
   transform-origin: top right;
   animation: bewly-pop-in 220ms var(--bewly-spring);
   z-index: 2147483100;
 }
 
 .bewly-popover-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: 0 -14px 8px;
+  padding: 14px 18px 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 2px 4px 10px;
   font-size: 14px;
   font-weight: 600;
+}
+
+.bewly-popover-header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -16px 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--bewly-popover-head-grad);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 100%);
 }
 
 .bewly-popover-tabs {
@@ -635,6 +656,22 @@ a {
 .bewly-suggest-item:hover,
 .bewly-suggest-item.selected {
   background: var(--bewly-surface-hover);
+}
+
+/* Full-width gradient frosted backdrop when Dock is pinned to the bottom */
+.bewly-bottom-dock-backdrop {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 112px;
+  z-index: 2147483040;
+  pointer-events: none;
+  background: var(--bewly-bottom-grad);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-mask-image: linear-gradient(0deg, #000 0%, #000 42%, rgba(0, 0, 0, 0.45) 74%, transparent 100%);
+  mask-image: linear-gradient(0deg, #000 0%, #000 42%, rgba(0, 0, 0, 0.45) 74%, transparent 100%);
 }
 
 /* Floating Dock Stack (Dock Pill + Separate Circular Refresh & Back-to-Top FABs like 图四) */
@@ -1303,6 +1340,11 @@ a {
   display: flex;
   flex-direction: column;
   gap: 18px;
+}
+
+/* Prevent flex children from shrinking & clipping inside scrollable Settings content */
+.bewly-modal-content > * {
+  flex-shrink: 0;
 }
 
 .bewly-modal-head {

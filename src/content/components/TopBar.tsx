@@ -733,7 +733,7 @@ export function TopBar({ settings, user, isHome, onHiddenChange }: TopBarProps) 
           </a>
 
           {popover === 'profile' && (
-            <div class="bewly-popover liquid-glass-strong" style={{ width: '260px' }} onMouseEnter={cancelClose} onWheel={trapPopoverWheel}>
+            <div class="bewly-popover liquid-glass-strong" style={{ width: '260px', paddingTop: '14px' }} onMouseEnter={cancelClose} onWheel={trapPopoverWheel}>
               {user.isLogin ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>

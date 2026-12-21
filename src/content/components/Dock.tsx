@@ -41,7 +41,9 @@ export function Dock({ settings, isDark, isHome, user, onToggleTheme, onOpenSett
   const favUrl = user.isLogin ? `https://space.bilibili.com/${user.mid}/favlist` : 'https://www.bilibili.com/account/favlist'
 
   return (
-    <div class={`bewly-dock-stack pos-${settings.dockPosition} ${settings.autoHideDock ? 'auto-hide' : ''}`}>
+    <>
+      {settings.dockPosition === 'bottom' && <div class="bewly-bottom-dock-backdrop" aria-hidden="true" />}
+      <div class={`bewly-dock-stack pos-${settings.dockPosition} ${settings.autoHideDock ? 'auto-hide' : ''}`}>
       <nav class={`bewly-dock liquid-glass pos-${settings.dockPosition}`} aria-label="Bewly 快捷导航栏">
         <a class={`bewly-dock-item ${isHome ? 'active' : ''}`} href="https://www.bilibili.com/" aria-label="首页">
           <IconHome size={21} filled={isHome} />
@@ -108,6 +110,7 @@ export function Dock({ settings, isDark, isHome, user, onToggleTheme, onOpenSett
           <span class="bewly-dock-tooltip">回到顶部</span>
         </button>
       )}
-    </div>
+      </div>
+    </>
   )
 }
