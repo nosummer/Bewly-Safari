@@ -1,17 +1,28 @@
-# BewlyBewly Safari
+# Bewly Safari
 
-专为 **Safari** 打造的轻量级 Bilibili 界面美化与效率增强扩展，参考 [BewlyBewly](https://github.com/BewlyBewly/BewlyBewly) 核心功能，结合 Apple VisionOS / macOS 设计语言从零构建。
+专为 **Safari** 打造的轻量级 Bilibili 界面美化与效率增强扩展，参考 [BewlyBewly](https://github.com/BewlyBewly/BewlyBewly) 核心设计，深度融合 **Apple Liquid Glass / VisionOS / macOS** 设计语言从零构建。
 
 ## 核心功能
 
-- **现代化首页重构**：使用 Shadow DOM 样式隔离，完整替换 Bilibili 首页，支持「为你推荐（含纯 TS WBI 签名）」「关注动态」「综合热门」「全站排行」「稍后再看」多分区切换、无限滚动加载与一键换一换。
-- **毛玻璃顶栏（TopBar）**：居中搜索框（实时联想、搜索历史、B站热搜）、悬浮弹窗快捷预览「观看历史」「稍后再看」与个人资料。
-- **macOS 风格悬浮 Dock**：支持左侧 / 右侧 / 底部停靠与自动隐藏，提供首页、搜索、动态、收藏夹、历史、稍后再看、深浅色一键切换及设置入口。
-- **视频卡片交互**：悬停一键加入/移出「稍后再看」，支持自定义网格列数（自动 / 3 / 4 / 5 列）与新标签页打开。
+- **现代化首页重构**：
+  - Shadow DOM 样式隔离，全宽自适应布局（左右对称保留 Dock 安全距），支持 **个性推荐（纯 TS WBI 签名）、正在关注、订阅剧集、热门视频、排行、直播、稍后再看** 多分区切换与无限滚动。
+  - **独立视图绑定**：每个分区可在右上角独立绑定 **标准网格 / 双排列表 / 单列列表**，并支持设置 4 / 5 / 6 列或自动响应式网格。
+  - **分区自定义排序**：在设置中自由开启/关闭并上下排序，排在第一位的分区自动作为首页默认显示。
+  - **悬浮吸顶分区栏**：下滑时自动固定在顶栏下方，开启自动隐藏顶栏时无缝上移置顶。
+- **液态玻璃顶栏（TopBar）**：
+  - 左上角官方 Bilibili 小电视 Logo + `Bewly Safari`，悬停弹出原版 **4 列 38 项全站分区入口**。
+  - 视口绝对居中搜索栏（实时搜索联想、本地搜索历史、B站热搜）。
+  - 右上角完整原版图标栏：**动态（风车）、收藏（五角星）、历史（时钟）、稍后再看（圆圈播放）、创作中心（闪电灯泡） | 投稿、消息（未读角标）、头像**，全部支持悬停弹窗 + 滚动触底自动加载更多 + 纯渐变毛玻璃吸顶标题栏 + 防滚动穿透。
+  - **动态弹窗精细筛选**：默认仅显示「视频投稿 + 动态视频」，可在设置中多选「全部 / 动态 / 动态视频 / 视频投稿」（含互斥逻辑）。
+  - 支持 **自动隐藏顶栏**。
+- **macOS 风格悬浮 Dock**：
+  - 支持左 / 右 / 底停靠（停靠底部时自动叠加全宽渐变毛玻璃底栏）与自动隐藏（边缘防抖热区，绝不反复横跳）。
+  - 悬停即时高对比度文字提示，附带独立圆形 **刷新** 与 **回到顶部** 按钮。
+- **视频卡片交互**：
+  - 悬停主题色外发光 + 一键「稍后再看」+ `⋮` 快捷菜单（稍后再看、访问 UP 主空间、复制链接、不感兴趣隐藏）。
 - **外观、深色模式与壁纸系统**：
-  - 跟随系统 / 浅色 / 深色模式，支持 6 种强调色与 VisionOS 毛玻璃开关
-  - 内置 4 套渐变壁纸（极光玻璃、樱雾粉黛、索诺玛暮色、极简纯净），支持自定义 HTTPS 壁纸链接、模糊度与遮罩浓度调节
-- **Safari 工具栏弹窗（Popup）**：快速启停扩展、切换首页重构、切换外观主题或直达设置面板。
+  - 浅色 / 深色 / 跟随系统、6 种强调色、VisionOS 液态玻璃质感开关、4 套内置渐变壁纸、自定义 HTTPS 壁纸（含模糊与遮罩浓度调节）。
+  - 支持设置 **JSON 导入 / 导出**。
 
 ## 本地开发与构建
 
@@ -20,31 +31,22 @@ pnpm install
 pnpm build
 ```
 
-构建产物会生成在 `dist/` 目录中（完整的 Manifest V3 Web Extension 包，也可直接在 Chrome / Edge 中通过「加载已解压的扩展程序」预览调试）。
+## 打包与在 Safari 中启用
 
-## 打包为 Safari 扩展（两种方式）
+### 方式一：GitHub Actions 云端自动打包（免安装 Xcode）
 
-### 方式一：本地使用 Xcode 打包
+本仓库内置 [.github/workflows/build-safari.yml](.github/workflows/build-safari.yml)，推送至 `main` 或在 Actions 页面手动运行 **Build Safari Extension (.app)** 即可下载带 Ad-hoc 沙盒签名的 `Bewly-Safari-macOS.zip`。
 
-1. 从 Mac App Store 安装 **Xcode**，并切换到完整版开发者目录：
-   ```bash
-   sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
-   ```
-2. 一键生成 Safari Xcode 工程：
-   ```bash
-   pnpm safari:convert
-   ```
-3. 打开生成的 `safari-xcode/BewlyBewly Safari/BewlyBewly Safari.xcodeproj`，点击 **Run（⌘R）** 编译运行宿主 App。
+### 方式二：本地 Xcode 打包
 
-### 方式二：免安装 Xcode，使用 GitHub Actions 云端自动打包
+```bash
+sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+pnpm safari:convert
+```
 
-本仓库已内置 [.github/workflows/build-safari.yml](.github/workflows/build-safari.yml)：
-1. 将本项目推送到 GitHub 仓库。
-2. 在 GitHub 仓库的 **Actions** 页面运行 **Build Safari Extension (.app)** 工作流。
-3. 下载产物 `BewlyBewly-Safari-macOS.zip`，解压后将 `BewlyBewly Safari.app` 拖入「应用程序」文件夹并运行一次。
+### 在 Safari 中启用
 
-## 在 Safari 中启用扩展
-
-1. 打开 **Safari 浏览器 → 设置 → 高级**，勾选 **「显示网页开发者功能」**。
-2. 在顶部菜单栏点击 **开发 → 允许未经签名的扩展**（若使用未签名构建，每次重启 Safari 需勾选一次；若本地 Xcode 使用个人 Apple ID 签名则无需此步骤）。
-3. 打开 **Safari → 设置 → 扩展**，勾选启用 **BewlyBewly Safari**，并允许其访问 `bilibili.com`。
+1. 将解压出的 `Bewly Safari.app` 放入 `/Applications` 并右键 **打开** 一次。
+2. 打开 **Safari → 设置 → 高级**，勾选 **「显示网页开发者功能」**。
+3. 在顶部菜单栏勾选 **开发 → 允许未经签名的扩展**。
+4. 打开 **Safari → 设置 → 扩展**，勾选启用 **Bewly Safari** 并授权访问 `bilibili.com`。
