@@ -171,9 +171,30 @@ a {
   z-index: 2;
 }
 
+.bewly-bili-brand-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 4px;
+  border-radius: var(--bewly-radius-pill);
+  transition: background-color 180ms ease;
+}
+
+.bewly-bili-brand-wrap:hover,
+.bewly-bili-brand-wrap.active {
+  background: var(--bewly-surface-hover);
+}
+
+.bewly-brand-name {
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--bewly-text);
+}
+
 .bewly-bili-logo-btn {
-  width: 42px;
-  height: 42px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -193,9 +214,12 @@ a {
 /* 4-column Bilibili Channels Popover (图二) */
 .bewly-channels-popover {
   position: absolute;
-  top: calc(100% + 12px);
+  top: calc(100% + 10px);
   left: 0;
   width: min(740px, calc(100vw - 48px));
+  max-height: min(72vh, 520px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 18px 20px;
   border-radius: 22px;
   display: grid;
@@ -273,13 +297,13 @@ a {
 }
 
 .bewly-icon-btn {
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--bewly-text-2);
+  color: var(--bewly-text);
   position: relative;
   transition: background-color 180ms ease, color 180ms ease, transform 180ms var(--bewly-spring), box-shadow 220ms ease;
 }
@@ -358,6 +382,7 @@ a {
   width: 348px;
   max-height: 480px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   border-radius: var(--bewly-radius-lg);
   padding: 14px;
   transform-origin: top right;
@@ -611,96 +636,124 @@ a {
   background: var(--bewly-surface-hover);
 }
 
-/* Floating Dock: Original BewlyBewly Pill + Circular Glowing Buttons + Liquid Glass */
-.bewly-dock {
+/* Floating Dock Stack (Dock Pill + Separate Circular Refresh & Back-to-Top FABs like 图四) */
+.bewly-dock-stack {
   position: fixed;
   z-index: 2147483050;
   display: flex;
-  gap: 8px;
-  padding: 9px;
-  border-radius: var(--bewly-radius-pill);
+  align-items: center;
+  gap: 10px;
   transition: transform 280ms var(--bewly-spring), opacity 220ms ease;
 }
 
-.bewly-dock.pos-left {
+.bewly-dock-stack.pos-left {
   left: 16px;
   top: 50%;
   transform: translateY(-50%);
   flex-direction: column;
 }
 
-.bewly-dock.pos-right {
+.bewly-dock-stack.pos-right {
   right: 16px;
   top: 50%;
   transform: translateY(-50%);
   flex-direction: column;
 }
 
-.bewly-dock.pos-bottom {
+.bewly-dock-stack.pos-bottom {
   bottom: 18px;
   left: 50%;
   transform: translateX(-50%);
   flex-direction: row;
 }
 
-.bewly-dock.auto-hide.pos-left {
+.bewly-dock-stack.auto-hide.pos-left {
   transform: translate(-74%, -50%);
   opacity: 0.4;
 }
 
-.bewly-dock.auto-hide.pos-left:hover {
+.bewly-dock-stack.auto-hide.pos-left:hover {
   transform: translate(0, -50%);
   opacity: 1;
 }
 
-.bewly-dock.auto-hide.pos-right {
+.bewly-dock-stack.auto-hide.pos-right {
   transform: translate(74%, -50%);
   opacity: 0.4;
 }
 
-.bewly-dock.auto-hide.pos-right:hover {
+.bewly-dock-stack.auto-hide.pos-right:hover {
   transform: translate(0, -50%);
   opacity: 1;
 }
 
-.bewly-dock.auto-hide.pos-bottom {
+.bewly-dock-stack.auto-hide.pos-bottom {
   transform: translate(-50%, 74%);
   opacity: 0.4;
 }
 
-.bewly-dock.auto-hide.pos-bottom:hover {
+.bewly-dock-stack.auto-hide.pos-bottom:hover {
   transform: translate(-50%, 0);
   opacity: 1;
 }
 
-.bewly-dock-item {
+.bewly-dock {
+  display: flex;
+  gap: 8px;
+  padding: 9px;
+  border-radius: var(--bewly-radius-pill);
+}
+
+.bewly-dock.pos-left,
+.bewly-dock.pos-right {
+  flex-direction: column;
+}
+
+.bewly-dock.pos-bottom {
+  flex-direction: row;
+}
+
+.bewly-dock-item,
+.bewly-dock-fab {
   width: 44px;
   height: 44px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  color: var(--bewly-text-2);
+  color: var(--bewly-text);
   background: var(--bewly-dock-item-bg);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   position: relative;
   transition: transform 220ms var(--bewly-spring), background-color 200ms ease, color 200ms ease, box-shadow 240ms ease;
 }
 
-.bewly-dock-item:hover {
-  background: color-mix(in srgb, var(--bewly-accent) 22%, var(--bewly-dock-item-bg));
+.bewly-dock-fab {
+  width: 46px;
+  height: 46px;
+}
+
+.bewly-dock-item:hover,
+.bewly-dock-fab:hover {
+  background: color-mix(in srgb, var(--bewly-accent) 24%, var(--bewly-dock-item-bg));
   color: var(--bewly-text);
   transform: scale(1.09);
-  box-shadow: 0 0 18px color-mix(in srgb, var(--bewly-accent) 42%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--bewly-accent) 44%, transparent);
 }
 
 .bewly-dock-item.active {
-  background: var(--bewly-accent);
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.45);
+  background: #ffffff;
+  color: #111318;
+  border-color: rgba(255, 255, 255, 0.85);
   box-shadow:
-    0 0 22px color-mix(in srgb, var(--bewly-accent) 68%, transparent),
-    0 4px 14px color-mix(in srgb, var(--bewly-accent) 45%, transparent),
-    inset 0 1px 1px rgba(255, 255, 255, 0.55);
+    0 0 22px rgba(255, 255, 255, 0.52),
+    0 4px 16px rgba(0, 0, 0, 0.22);
+}
+
+:host([data-theme="light"]) .bewly-dock-item.active {
+  background: var(--bewly-accent);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--bewly-accent) 55%, transparent);
 }
 
 /* Instant High-Contrast Dock Pill Tooltip (图三) */
@@ -721,35 +774,38 @@ a {
   z-index: 2147483060;
 }
 
-.bewly-dock.pos-left .bewly-dock-tooltip {
+.bewly-dock-stack.pos-left .bewly-dock-tooltip {
   left: calc(100% + 12px);
   top: 50%;
   transform: translate(-4px, -50%);
 }
 
-.bewly-dock.pos-left .bewly-dock-item:hover .bewly-dock-tooltip {
+.bewly-dock-stack.pos-left .bewly-dock-item:hover .bewly-dock-tooltip,
+.bewly-dock-stack.pos-left .bewly-dock-fab:hover .bewly-dock-tooltip {
   opacity: 1;
   transform: translate(0, -50%);
 }
 
-.bewly-dock.pos-right .bewly-dock-tooltip {
+.bewly-dock-stack.pos-right .bewly-dock-tooltip {
   right: calc(100% + 12px);
   top: 50%;
   transform: translate(4px, -50%);
 }
 
-.bewly-dock.pos-right .bewly-dock-item:hover .bewly-dock-tooltip {
+.bewly-dock-stack.pos-right .bewly-dock-item:hover .bewly-dock-tooltip,
+.bewly-dock-stack.pos-right .bewly-dock-fab:hover .bewly-dock-tooltip {
   opacity: 1;
   transform: translate(0, -50%);
 }
 
-.bewly-dock.pos-bottom .bewly-dock-tooltip {
+.bewly-dock-stack.pos-bottom .bewly-dock-tooltip {
   bottom: calc(100% + 12px);
   left: 50%;
   transform: translate(-50%, 4px);
 }
 
-.bewly-dock.pos-bottom .bewly-dock-item:hover .bewly-dock-tooltip {
+.bewly-dock-stack.pos-bottom .bewly-dock-item:hover .bewly-dock-tooltip,
+.bewly-dock-stack.pos-bottom .bewly-dock-fab:hover .bewly-dock-tooltip {
   opacity: 1;
   transform: translate(-50%, 0);
 }
@@ -895,6 +951,39 @@ a {
   box-shadow: 0 0 18px color-mix(in srgb, var(--bewly-accent) 28%, transparent);
 }
 
+.bewly-tabs-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bewly-layout-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--bewly-radius-pill);
+}
+
+.bewly-layout-switcher button {
+  width: 32px;
+  height: 30px;
+  border-radius: var(--bewly-radius-pill);
+  display: grid;
+  place-items: center;
+  color: var(--bewly-text-2);
+}
+
+.bewly-layout-switcher button:hover {
+  color: var(--bewly-text);
+  background: var(--bewly-surface-hover);
+}
+
+.bewly-layout-switcher button.active {
+  background: var(--bewly-accent);
+  color: #fff;
+}
+
 /* Video Grid */
 .bewly-video-grid {
   display: grid;
@@ -902,9 +991,68 @@ a {
   gap: 22px 20px;
 }
 
+.bewly-video-grid.layout-compact {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px 14px;
+}
+
+.bewly-video-grid.layout-list {
+  grid-template-columns: 1fr;
+  max-width: 960px;
+  margin: 0 auto;
+  gap: 14px;
+}
+
 .bewly-video-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .bewly-video-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .bewly-video-grid.cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+.bewly-card.layout-list {
+  flex-direction: row;
+  align-items: stretch;
+}
+
+.bewly-card.layout-list .bewly-card-thumb-wrap {
+  width: 260px;
+  flex-shrink: 0;
+}
+
+.bewly-card-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.bewly-card-menu-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.bewly-card-more-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--bewly-text-3);
+}
+
+.bewly-card-more-btn:hover {
+  background: var(--bewly-surface-hover);
+  color: var(--bewly-text);
+}
+
+.bewly-card-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  width: 156px;
+  padding: 6px;
+  border-radius: 14px;
+  z-index: 2147482800;
+  animation: bewly-pop-in 180ms var(--bewly-spring);
+}
 
 /* Video Card with Accent Glow on Hover */
 .bewly-card {
@@ -1138,6 +1286,7 @@ a {
 .bewly-modal-content {
   padding: 22px 26px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: 18px;

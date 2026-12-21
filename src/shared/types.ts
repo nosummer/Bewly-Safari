@@ -1,6 +1,7 @@
 export type ThemeMode = 'auto' | 'light' | 'dark'
 export type DockPosition = 'left' | 'right' | 'bottom'
-export type HomeTabId = 'for-you' | 'following' | 'trending' | 'ranking' | 'watch-later'
+export type HomeTabId = 'for-you' | 'following' | 'bangumi' | 'trending' | 'ranking' | 'live' | 'watch-later'
+export type CardLayoutMode = 'grid' | 'compact' | 'list'
 export type WallpaperMode = 'preset' | 'custom' | 'none'
 export type MomentsFilterType = 'all' | 'dynamic' | 'dynamic-video' | 'video-post'
 
@@ -12,6 +13,7 @@ export interface BewlySettings {
   frostedGlass: boolean
   openInNewTab: boolean
   gridColumns: number // 0 = auto responsive, or 3..5
+  cardLayout: CardLayoutMode
 
   // TopBar
   showTopBar: boolean

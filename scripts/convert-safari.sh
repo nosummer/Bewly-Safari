@@ -21,11 +21,11 @@ fi
 rm -rf "$OUT_DIR"
 xcrun safari-web-extension-converter "$DIST_DIR" \
   --project-location "$OUT_DIR" \
-  --app-name "BewlyBewly Safari" \
+  --app-name "Bewly Safari" \
   --bundle-identifier "com.bewlybewly.safari" \
   --swift \
   --macos-only \
   --force \
   --no-open
 
-echo "Safari Xcode 工程已生成：$OUT_DIR/BewlyBewly Safari/BewlyBewly Safari.xcodeproj"
+echo "Safari Xcode 工程已生成：$OUT_DIR/Bewly Safari/Bewly Safari.xcodeproj"

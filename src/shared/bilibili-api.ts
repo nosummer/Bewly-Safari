@@ -651,6 +651,80 @@ export async function getUnreadMessages(): Promise<UnreadMessages> {
   }
 }
 
+export async function getBangumiVideos(): Promise<VideoItem[]> {
+  try {
+    const res = await fetchJson<{
+      code: number
+      result?: {
+        list?: Array<{
+          season_id: number
+          title: string
+          cover: string
+          new_ep?: { index_show?: string; cover?: string }
+          stat?: { view?: number; danmaku?: number }
+          url?: string
+          badge?: string
+        }>
+      }
+    }>('https://api.bilibili.com/pgc/web/rank/list?day=3&season_type=1')
+
+    return (res.result?.list ?? []).slice(0, 30).map((b, idx) => ({
+      id: `bgm-${b.season_id}`,
+      aid: 0,
+      bvid: `ss${b.season_id}`,
+      title: b.title,
+      pic: normalizeUrl(b.new_ep?.cover || b.cover),
+      duration: 0,
+      author: b.new_ep?.index_show || '热门番剧',
+      authorMid: 0,
+      authorFace: '',
+      views: b.stat?.view ?? 0,
+      danmaku: b.stat?.danmaku ?? 0,
+      rcmdReason: b.badge || `Top ${idx + 1}`,
+      url: b.url ? normalizeUrl(b.url) : `https://www.bilibili.com/bangumi/play/ss${b.season_id}`,
+    }))
+  } catch {
+    return []
+  }
+}
+
+export async function getLiveVideos(page = 1): Promise<VideoItem[]> {
+  try {
+    const res = await fetchJson<BiliResponse<{
+      list?: Array<{
+        roomid: number
+        uid: number
+        title: string
+        uname: string
+        face: string
+        cover?: string
+        user_cover?: string
+        system_cover?: string
+        online: number
+        area_name?: string
+      }>
+    }>>(`https://api.live.bilibili.com/xlive/web-interface/v1/second/getListByArea?platform=web&sort=online&page_size=20&page=${page}`)
+
+    return (res.data?.list ?? []).map((room) => ({
+      id: `live-room-${room.roomid}`,
+      aid: 0,
+      bvid: `live-${room.roomid}`,
+      title: room.title,
+      pic: normalizeUrl(room.cover || room.user_cover || room.system_cover),
+      duration: 0,
+      author: room.uname,
+      authorMid: room.uid,
+      authorFace: normalizeUrl(room.face),
+      views: room.online ?? 0,
+      danmaku: 0,
+      rcmdReason: room.area_name || '直播中',
+      url: `https://live.bilibili.com/${room.roomid}`,
+    }))
+  } catch {
+    return []
+  }
+}
+
 export function formatCount(num: number): string {
   if (!num || num < 0) return '0'
   if (num >= 100_000_000) return `${(num / 100_000_000).toFixed(1)}亿`

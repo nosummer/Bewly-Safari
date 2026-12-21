@@ -9,31 +9,21 @@ const baseProps = (size: number) => ({
   viewBox: '0 0 24 24',
   fill: 'none',
   stroke: 'currentColor',
-  strokeWidth: 2.65,
+  strokeWidth: 2.8,
   strokeLinecap: 'round' as const,
   strokeLinejoin: 'round' as const,
 })
 
-// 官方 Bilibili 小电视图标（图一：天线、圆角屏幕、斜眼、猫嘴、小脚）
-export function IconBilibiliLogo({ size = 28 }: IconProps) {
+// Bilibili 官方小电视标准矢量图标（SimpleIcons / Bilibili Official SVG Path）
+export function IconBilibiliLogo({ size = 26 }: IconProps) {
   return (
-    <svg width={size} height={size} viewBox="0 0 28 28" fill="none">
-      {/* 天线 */}
-      <path d="M9.6 4.6 12.7 7.8M18.4 4.6 15.3 7.8" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" />
-      {/* 电视外框 */}
-      <rect x="3.4" y="7.6" width="21.2" height="14.6" rx="4.2" stroke="currentColor" strokeWidth="2.5" />
-      {/* 斜眼 */}
-      <path d="M8.6 13.6 11.4 12.8" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-      <path d="M19.4 13.6 16.6 12.8" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-      {/* 猫嘴 ω */}
-      <path d="M12.2 16.9c.5.7 1.3.7 1.8 0 .5.7 1.3.7 1.8 0" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-      {/* 底部两只小脚 */}
-      <path d="M8.8 22.4v1.4M19.2 22.4v1.4" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
+      <path d="M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76 1.004-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.13-.786 1.894v7.52c.017.764.28 1.395.786 1.893.507.498 1.134.756 1.88.773h13.334c.746-.017 1.373-.275 1.88-.773.506-.498.769-1.129.786-1.893v-7.52c-.017-.765-.28-1.396-.786-1.894-.507-.497-1.134-.755-1.88-.773zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.386-.947.258-.257.574-.386.947-.386zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c.017-.391.15-.711.4-.96.249-.249.56-.373.933-.373Z" />
     </svg>
   )
 }
 
-export function IconHome({ size = 20, filled = false }: IconProps) {
+export function IconHome({ size = 21, filled = false }: IconProps) {
   if (filled) {
     return (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
@@ -49,26 +39,26 @@ export function IconHome({ size = 20, filled = false }: IconProps) {
   )
 }
 
-export function IconSearch({ size = 19 }: IconProps) {
+export function IconSearch({ size = 20 }: IconProps) {
   return (
     <svg {...baseProps(size)}>
       <circle cx="10.8" cy="10.8" r="6.8" />
-      <path d="m20 20-4-4" />
+      <path d="m20 20-4.2-4.2" />
     </svg>
   )
 }
 
-export function IconTv({ size = 19 }: IconProps) {
+export function IconTv({ size = 20 }: IconProps) {
   return (
     <svg {...baseProps(size)}>
-      <rect x="3" y="7" width="18" height="12.5" rx="3.5" />
-      <path d="M8.5 3.8 12 7l3.5-3.2" />
+      <rect x="3" y="7" width="18" height="12.5" rx="3.2" />
+      <path d="M8.5 3.6 12 7l3.5-3.4" />
     </svg>
   )
 }
 
 // 五角星：收藏
-export function IconStar({ size = 19, filled = false }: IconProps) {
+export function IconStar({ size = 20, filled = false }: IconProps) {
   return (
     <svg {...baseProps(size)} fill={filled ? 'currentColor' : 'none'}>
       <path d="m12 3.2 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17.1 6.6 20l1-6.1-4.4-4.3 6.1-.9L12 3.2Z" />
@@ -77,32 +67,32 @@ export function IconStar({ size = 19, filled = false }: IconProps) {
 }
 
 // 时钟：历史记录
-export function IconClock({ size = 19 }: IconProps) {
+export function IconClock({ size = 20 }: IconProps) {
   return (
     <svg {...baseProps(size)}>
       <circle cx="12" cy="12" r="8.6" />
-      <path d="M12 7.2V12l3.4 2" />
+      <path d="M12 7.2V12l3.4 2.2" />
     </svg>
   )
 }
 
 // 圆形播放：稍后再看
-export function IconWatchLater({ size = 19, filled = false }: IconProps) {
+export function IconWatchLater({ size = 20, filled = false }: IconProps) {
   return (
     <svg {...baseProps(size)}>
       <path d="M19.8 15.2A8.5 8.5 0 1 1 18.2 6.2" />
       <polygon
-        points="10,8.2 16.5,12 10,15.8"
+        points="10,8.1 16.7,12 10,15.9"
         fill={filled ? 'currentColor' : 'currentColor'}
         stroke="none"
       />
-      <circle cx="19.5" cy="9.5" r="1.4" fill="currentColor" stroke="none" />
+      <circle cx="19.5" cy="9.5" r="1.5" fill="currentColor" stroke="none" />
     </svg>
   )
 }
 
 // 四叶风车：动态
-export function IconMoments({ size = 19 }: IconProps) {
+export function IconMoments({ size = 20 }: IconProps) {
   return (
     <svg {...baseProps(size)}>
       <path d="M12 12V4.5a3.2 3.2 0 0 1 4.2 3c0 2.2-1.8 4.5-4.2 4.5Z" />
@@ -113,38 +103,39 @@ export function IconMoments({ size = 19 }: IconProps) {
   )
 }
 
-// 灯泡：创作中心
-export function IconLightbulb({ size = 19 }: IconProps) {
+// 灯泡（带闪电）：创作中心（图三）
+export function IconLightbulb({ size = 20 }: IconProps) {
   return (
     <svg {...baseProps(size)}>
-      <path d="M9 18h6" />
-      <path d="M10 21h4" />
+      <path d="M9.5 18.5h5" />
+      <path d="M10.5 21.2h3" />
       <path d="M8.5 14.8c-1.5-1.2-2.5-3-2.5-5A6 6 0 1 1 18 9.8c0 2-1 3.8-2.5 5-.6.5-1 1.3-1 2.2h-5c0-.9-.4-1.7-1-2.2Z" />
+      <path d="M12.4 7.2 10.6 10.4h2.5l-1.5 3" strokeWidth={2.2} />
     </svg>
   )
 }
 
 // 上传：投稿
-export function IconUpload({ size = 18 }: IconProps) {
+export function IconUpload({ size = 19 }: IconProps) {
   return (
     <svg {...baseProps(size)}>
-      <path d="M12 15V5" />
-      <path d="m7.8 9.2 4.2-4.2 4.2 4.2" />
-      <path d="M4.5 15.5v2.2A2.3 2.3 0 0 0 6.8 20h10.4a2.3 2.3 0 0 0 2.3-2.3v-2.2" />
+      <path d="M12 15V4.8" />
+      <path d="m7.6 9.2 4.4-4.4 4.4 4.4" />
+      <path d="M4.5 15.2v2.4A2.4 2.4 0 0 0 6.9 20h10.2a2.4 2.4 0 0 0 2.4-2.4v-2.4" />
     </svg>
   )
 }
 
-export function IconBell({ size = 19 }: IconProps) {
+export function IconBell({ size = 20 }: IconProps) {
   return (
     <svg {...baseProps(size)}>
       <path d="M6.5 9.5a5.5 5.5 0 0 1 11 0c0 5 2 6.5 2 6.5h-15s2-1.5 2-6.5" />
-      <path d="M10 19a2 2 0 0 0 4 0" />
+      <path d="M10 19.2a2 2 0 0 0 4 0" />
     </svg>
   )
 }
 
-export function IconSun({ size = 19 }: IconProps) {
+export function IconSun({ size = 20 }: IconProps) {
   return (
     <svg {...baseProps(size)}>
       <circle cx="12" cy="12" r="4" />
@@ -153,16 +144,16 @@ export function IconSun({ size = 19 }: IconProps) {
   )
 }
 
-export function IconMoonStars({ size = 19 }: IconProps) {
+export function IconMoonStars({ size = 20 }: IconProps) {
   return (
     <svg {...baseProps(size)}>
       <path d="M20 14.8A8.2 8.2 0 1 1 9.2 4a6.6 6.6 0 0 0 10.8 10.8Z" />
-      <path d="M17.5 4.5v2.6M16.2 5.8h2.6" strokeWidth={2.2} />
+      <path d="M17.5 4.2v2.8M16.1 5.6h2.8" strokeWidth={2.4} />
     </svg>
   )
 }
 
-export function IconSettings({ size = 19 }: IconProps) {
+export function IconSettings({ size = 20 }: IconProps) {
   return (
     <svg {...baseProps(size)}>
       <circle cx="12" cy="12" r="3.2" />
@@ -180,11 +171,68 @@ export function IconSparkles({ size = 18 }: IconProps) {
   )
 }
 
-export function IconRefresh({ size = 16 }: IconProps) {
+export function IconRefresh({ size = 18 }: IconProps) {
   return (
     <svg {...baseProps(size)}>
       <path d="M21 12a9 9 0 1 1-2.64-6.36" />
       <path d="M21 3v6h-6" />
+    </svg>
+  )
+}
+
+export function IconArrowUp({ size = 18 }: IconProps) {
+  return (
+    <svg {...baseProps(size)}>
+      <path d="M12 19V5" />
+      <path d="m6 11 6-6 6 6" />
+    </svg>
+  )
+}
+
+export function IconGrid({ size = 16 }: IconProps) {
+  return (
+    <svg {...baseProps(size)} strokeWidth={2.3}>
+      <rect x="3" y="3" width="7.5" height="7.5" rx="1.8" />
+      <rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8" />
+      <rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8" />
+      <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8" />
+    </svg>
+  )
+}
+
+export function IconGridCompact({ size = 16 }: IconProps) {
+  return (
+    <svg {...baseProps(size)} strokeWidth={2.3}>
+      <rect x="3" y="3" width="4.5" height="4.5" rx="1" />
+      <rect x="9.75" y="3" width="4.5" height="4.5" rx="1" />
+      <rect x="16.5" y="3" width="4.5" height="4.5" rx="1" />
+      <rect x="3" y="9.75" width="4.5" height="4.5" rx="1" />
+      <rect x="9.75" y="9.75" width="4.5" height="4.5" rx="1" />
+      <rect x="16.5" y="9.75" width="4.5" height="4.5" rx="1" />
+      <rect x="3" y="16.5" width="4.5" height="4.5" rx="1" />
+      <rect x="9.75" y="16.5" width="4.5" height="4.5" rx="1" />
+      <rect x="16.5" y="16.5" width="4.5" height="4.5" rx="1" />
+    </svg>
+  )
+}
+
+export function IconList({ size = 16 }: IconProps) {
+  return (
+    <svg {...baseProps(size)} strokeWidth={2.4}>
+      <path d="M8 6h13M8 12h13M8 18h13" />
+      <circle cx="4" cy="6" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="4" cy="12" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="4" cy="18" r="1.2" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
+export function IconMoreVertical({ size = 16 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
+      <circle cx="12" cy="5.5" r="1.8" />
+      <circle cx="12" cy="12" r="1.8" />
+      <circle cx="12" cy="18.5" r="1.8" />
     </svg>
   )
 }

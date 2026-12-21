@@ -60,6 +60,7 @@ export const DEFAULT_SETTINGS: BewlySettings = {
   frostedGlass: true,
   openInNewTab: true,
   gridColumns: 0,
+  cardLayout: 'grid',
 
   showTopBar: true,
   autoHideTopBar: false,
@@ -72,7 +73,7 @@ export const DEFAULT_SETTINGS: BewlySettings = {
 
   useBewlyHome: true,
   defaultHomeTab: 'for-you',
-  visibleHomeTabs: ['for-you', 'following', 'trending', 'ranking', 'watch-later'],
+  visibleHomeTabs: ['for-you', 'following', 'bangumi', 'trending', 'ranking', 'live', 'watch-later'],
   showSearchOnHome: true,
   showGreeting: true,
 

@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks'
+import { useEffect, useRef, useState } from 'preact/hooks'
 import { ACCENT_PRESETS, DEFAULT_SETTINGS, WALLPAPER_PRESETS } from '../../shared/settings'
 import type { BewlySettings, DockPosition, HomeTabId, MomentsFilterType, ThemeMode, WallpaperMode } from '../../shared/types'
 import { IconClose, IconImage, IconLayout, IconPalette, IconSettings, IconSparkles } from './Icons'
@@ -14,10 +14,12 @@ interface SettingsModalProps {
 type SectionId = 'general' | 'appearance' | 'wallpaper' | 'layout'
 
 const ALL_TABS: Array<{ id: HomeTabId; label: string }> = [
-  { id: 'for-you', label: '为你推荐' },
-  { id: 'following', label: '关注动态' },
-  { id: 'trending', label: '综合热门' },
-  { id: 'ranking', label: '全站排行' },
+  { id: 'for-you', label: '个性推荐' },
+  { id: 'following', label: '正在关注' },
+  { id: 'bangumi', label: '订阅剧集' },
+  { id: 'trending', label: '热门视频' },
+  { id: 'ranking', label: '排行' },
+  { id: 'live', label: '直播' },
   { id: 'watch-later', label: '稍后再看' },
 ]
 
@@ -39,6 +41,52 @@ function isMomentsFilterDisabled(id: MomentsFilterType, selected: MomentsFilterT
 
 export function SettingsModal({ settings, isDark, onUpdate, onReset, onClose }: SettingsModalProps) {
   const [section, setSection] = useState<SectionId>('general')
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  // Lock background page scroll while modal is open
+  useEffect(() => {
+    document.documentElement.classList.add('bewly-safari-modal-open')
+    return () => {
+      document.documentElement.classList.remove('bewly-safari-modal-open')
+    }
+  }, [])
+
+  const trapModalWheel = (e: WheelEvent) => {
+    const el = e.currentTarget as HTMLElement
+    e.stopPropagation()
+    if (!el || el.scrollHeight <= el.clientHeight + 1) {
+      e.preventDefault()
+      return
+    }
+    const atTop = el.scrollTop <= 0 && e.deltaY < 0
+    const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1 && e.deltaY > 0
+    if (atTop || atBottom) {
+      e.preventDefault()
+    }
+  }
+
+  const exportSettings = () => {
+    const blob = new Blob([JSON.stringify(settings, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'bewly-safari-settings.json'
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  const importSettings = async (file?: File) => {
+    if (!file) return
+    try {
+      const text = await file.text()
+      const parsed = JSON.parse(text) as Partial<BewlySettings>
+      if (parsed && typeof parsed === 'object') {
+        onUpdate(parsed)
+      }
+    } catch {
+      // ignore invalid JSON
+    }
+  }
 
   const toggleHomeTab = (id: HomeTabId) => {
     const exists = settings.visibleHomeTabs.includes(id)
@@ -54,13 +102,19 @@ export function SettingsModal({ settings, isDark, onUpdate, onReset, onClose }: 
       class="bewly-modal-scrim"
       role="dialog"
       aria-modal="true"
-      aria-label="BewlyBewly Safari 设置"
+      aria-label="Bewly Safari 设置"
+      onWheel={(e) => {
+        if (e.target === e.currentTarget) {
+          e.preventDefault()
+          e.stopPropagation()
+        }
+      }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
     >
       <div class="bewly-modal glass-strong">
-        <aside class="bewly-modal-sidebar">
+        <aside class="bewly-modal-sidebar" onWheel={trapModalWheel}>
           <div class="bewly-modal-title">
             <IconSparkles size={18} />
             <span>Bewly 设置</span>
@@ -84,7 +138,7 @@ export function SettingsModal({ settings, isDark, onUpdate, onReset, onClose }: 
           </button>
         </aside>
 
-        <section class="bewly-modal-content">
+        <section class="bewly-modal-content" onWheel={trapModalWheel}>
           <div class="bewly-modal-head">
             <h2>
               {section === 'general' && '通用设置'}
@@ -145,6 +199,33 @@ export function SettingsModal({ settings, isDark, onUpdate, onReset, onClose }: 
                   class={`bewly-switch ${settings.showSearchOnHome ? 'on' : ''}`}
                   onClick={() => onUpdate({ showSearchOnHome: !settings.showSearchOnHome })}
                 />
+              </div>
+
+              <div class="bewly-setting-row">
+                <div class="bewly-setting-label">
+                  <strong>导入 / 导出配置</strong>
+                  <span>将当前外观与布局配置导出为 JSON 备份或恢复</span>
+                </div>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <button type="button" class="bewly-chip" style={{ fontWeight: 600 }} onClick={exportSettings}>
+                    导出 JSON
+                  </button>
+                  <button
+                    type="button"
+                    class="bewly-chip"
+                    style={{ fontWeight: 600 }}
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    导入 JSON
+                  </button>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="application/json"
+                    style={{ display: 'none' }}
+                    onChange={(e) => importSettings((e.currentTarget as HTMLInputElement).files?.[0])}
+                  />
+                </div>
               </div>
 
               <div class="bewly-setting-row">
@@ -478,7 +559,7 @@ export function SettingsModal({ settings, isDark, onUpdate, onReset, onClose }: 
           )}
 
           <div style={{ marginTop: 'auto', fontSize: '12px', color: 'var(--bewly-text-3)', display: 'flex', justifyContent: 'space-between' }}>
-            <span>BewlyBewly Safari v1.0.0 · 轻量级 Safari 专属版</span>
+            <span>Bewly Safari v1.0.0 · 轻量级 Safari 专属版</span>
             <span>默认配置已实时同步</span>
           </div>
         </section>

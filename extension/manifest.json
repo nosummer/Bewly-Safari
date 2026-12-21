@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "BewlyBewly Safari",
-  "short_name": "BewlySafari",
+  "name": "Bewly Safari",
+  "short_name": "Bewly Safari",
   "version": "1.0.0",
   "description": "专为 Safari 打造的轻量级 Bilibili 界面美化与效率增强扩展，融合 VisionOS 与 macOS 设计语言。",
   "icons": {
@@ -13,7 +13,7 @@
     "512": "icons/icon-512.png"
   },
   "action": {
-    "default_title": "BewlyBewly Safari",
+    "default_title": "Bewly Safari",
     "default_popup": "src/popup/index.html",
     "default_icon": {
       "16": "icons/icon-16.png",

@@ -47,7 +47,7 @@ function PopupApp() {
         <div class="brand">
           <div class="logo">B</div>
           <div>
-            <div class="title">BewlyBewly Safari</div>
+            <div class="title">Bewly Safari</div>
             <div class="subtitle">v1.0.0 · VisionOS 风格 B站扩展</div>
           </div>
         </div>

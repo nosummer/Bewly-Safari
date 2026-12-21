@@ -298,6 +298,22 @@ export function TopBar({ settings, user, isHome, onHiddenChange }: TopBarProps) 
     }
   }
 
+  const trapPopoverWheel = (e: WheelEvent) => {
+    const el = e.currentTarget as HTMLElement
+    if (!el) return
+    e.stopPropagation()
+    const canScroll = el.scrollHeight > el.clientHeight + 1
+    if (!canScroll) {
+      e.preventDefault()
+      return
+    }
+    const atTop = el.scrollTop <= 0 && e.deltaY < 0
+    const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1 && e.deltaY > 0
+    if (atTop || atBottom) {
+      e.preventDefault()
+    }
+  }
+
   const target = settings.openInNewTab ? '_blank' : '_self'
   const showCenterSearch = !isHome || scrolled || settings.topBarSearchAlwaysVisible
   const favUrl = user.isLogin ? `https://space.bilibili.com/${user.mid}/favlist` : 'https://www.bilibili.com/account/favlist'
@@ -307,18 +323,21 @@ export function TopBar({ settings, user, isHome, onHiddenChange }: TopBarProps) 
       class={`bewly-topbar ${scrolled || !isHome ? 'scrolled' : ''} ${hidden ? 'is-hidden' : ''}`}
       onMouseEnter={cancelClose}
     >
-      {/* 左上角官方小电视图标 + 悬停 4 列入口弹窗 */}
+      {/* 左上角官方 Bilibili 小电视图标 + 软件名 + 悬停 4 列入口弹窗 */}
       <div class="bewly-brand-slot" onMouseEnter={() => openHoverPopover('channels')} onMouseLeave={scheduleClose}>
         <a
-          class={`bewly-bili-logo-btn ${popover === 'channels' ? 'active' : ''}`}
+          class={`bewly-bili-brand-wrap ${popover === 'channels' ? 'active' : ''}`}
           href="https://www.bilibili.com/"
           aria-label="返回 Bilibili 首页"
         >
-          <IconBilibiliLogo size={26} />
+          <span class={`bewly-bili-logo-btn ${popover === 'channels' ? 'active' : ''}`}>
+            <IconBilibiliLogo size={25} />
+          </span>
+          <span class="bewly-brand-name">Bewly Safari</span>
         </a>
 
         {popover === 'channels' && (
-          <div class="bewly-channels-popover liquid-glass-strong" onMouseEnter={cancelClose}>
+          <div class="bewly-channels-popover liquid-glass-strong" onMouseEnter={cancelClose} onWheel={trapPopoverWheel}>
             {CHANNEL_COLUMNS.map((col, colIdx) => (
               <div key={colIdx} class="bewly-channel-col">
                 {col.map((entry) => (
@@ -368,6 +387,7 @@ export function TopBar({ settings, user, isHome, onHiddenChange }: TopBarProps) 
               class="bewly-popover liquid-glass-strong"
               style={{ width: '372px' }}
               onMouseEnter={cancelClose}
+              onWheel={trapPopoverWheel}
               onScroll={(e) => handlePopoverScroll('moments', e)}
             >
               <div class="bewly-popover-header">
@@ -452,6 +472,7 @@ export function TopBar({ settings, user, isHome, onHiddenChange }: TopBarProps) 
             <div
               class="bewly-popover liquid-glass-strong"
               onMouseEnter={cancelClose}
+              onWheel={trapPopoverWheel}
               onScroll={(e) => handlePopoverScroll('favorites', e)}
             >
               <div class="bewly-popover-header">
@@ -499,6 +520,7 @@ export function TopBar({ settings, user, isHome, onHiddenChange }: TopBarProps) 
             <div
               class="bewly-popover liquid-glass-strong"
               onMouseEnter={cancelClose}
+              onWheel={trapPopoverWheel}
               onScroll={(e) => handlePopoverScroll('history', e)}
             >
               <div class="bewly-popover-header">
@@ -546,6 +568,7 @@ export function TopBar({ settings, user, isHome, onHiddenChange }: TopBarProps) 
             <div
               class="bewly-popover liquid-glass-strong"
               onMouseEnter={cancelClose}
+              onWheel={trapPopoverWheel}
               onScroll={(e) => handlePopoverScroll('watch-later', e)}
             >
               <div class="bewly-popover-header">
@@ -589,7 +612,7 @@ export function TopBar({ settings, user, isHome, onHiddenChange }: TopBarProps) 
           </a>
 
           {popover === 'creator' && (
-            <div class="bewly-popover liquid-glass-strong" style={{ width: '210px' }} onMouseEnter={cancelClose}>
+            <div class="bewly-popover liquid-glass-strong" style={{ width: '210px' }} onMouseEnter={cancelClose} onWheel={trapPopoverWheel}>
               <div class="bewly-popover-header">
                 <span>创作中心</span>
               </div>
@@ -626,7 +649,7 @@ export function TopBar({ settings, user, isHome, onHiddenChange }: TopBarProps) 
           </a>
 
           {popover === 'upload' && (
-            <div class="bewly-popover liquid-glass-strong" style={{ width: '200px' }} onMouseEnter={cancelClose}>
+            <div class="bewly-popover liquid-glass-strong" style={{ width: '200px' }} onMouseEnter={cancelClose} onWheel={trapPopoverWheel}>
               <div class="bewly-popover-header">
                 <span>快速投稿</span>
               </div>
@@ -664,7 +687,7 @@ export function TopBar({ settings, user, isHome, onHiddenChange }: TopBarProps) 
           </a>
 
           {popover === 'notifications' && (
-            <div class="bewly-popover liquid-glass-strong" style={{ width: '220px' }} onMouseEnter={cancelClose}>
+            <div class="bewly-popover liquid-glass-strong" style={{ width: '220px' }} onMouseEnter={cancelClose} onWheel={trapPopoverWheel}>
               <div class="bewly-popover-header">
                 <span>消息中心</span>
               </div>
@@ -710,7 +733,7 @@ export function TopBar({ settings, user, isHome, onHiddenChange }: TopBarProps) 
           </a>
 
           {popover === 'profile' && (
-            <div class="bewly-popover liquid-glass-strong" style={{ width: '260px' }} onMouseEnter={cancelClose}>
+            <div class="bewly-popover liquid-glass-strong" style={{ width: '260px' }} onMouseEnter={cancelClose} onWheel={trapPopoverWheel}>
               {user.isLogin ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>

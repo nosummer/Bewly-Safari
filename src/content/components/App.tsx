@@ -32,6 +32,7 @@ export function App({ hostElement, isHomePage }: AppProps) {
   const [user, setUser] = useState<UserInfo>(EMPTY_USER)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [topBarHidden, setTopBarHidden] = useState(false)
+  const [refreshSignal, setRefreshSignal] = useState(0)
   const [toast, setToast] = useState('')
 
   const isDark = settings.theme === 'dark' || (settings.theme === 'auto' && systemDark)
@@ -129,6 +130,7 @@ export function App({ hostElement, isHomePage }: AppProps) {
         user={user}
         onToggleTheme={handleToggleTheme}
         onOpenSettings={() => setSettingsOpen(true)}
+        onRefreshHome={() => setRefreshSignal((n) => n + 1)}
       />
 
       {homeActive && (
@@ -137,6 +139,8 @@ export function App({ hostElement, isHomePage }: AppProps) {
           isDark={isDark}
           user={user}
           topBarHidden={topBarHidden || !settings.showTopBar}
+          refreshSignal={refreshSignal}
+          onChangeLayout={(cardLayout) => updateSettings({ cardLayout })}
           onNotify={notify}
         />
       )}

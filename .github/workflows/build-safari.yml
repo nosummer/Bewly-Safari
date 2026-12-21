@@ -33,7 +33,7 @@ jobs:
         run: |
           xcrun safari-web-extension-converter dist \
             --project-location safari-xcode \
-            --app-name "BewlyBewly Safari" \
+            --app-name "Bewly Safari" \
             --bundle-identifier "com.bewlybewly.safari" \
             --swift \
             --macos-only \
@@ -43,29 +43,30 @@ jobs:
       - name: Build macOS Safari Extension App (Ad-Hoc Signed)
         run: |
           xcodebuild \
-            -project "safari-xcode/BewlyBewly Safari/BewlyBewly Safari.xcodeproj" \
-            -scheme "BewlyBewly Safari" \
+            -project "safari-xcode/Bewly Safari/Bewly Safari.xcodeproj" \
+            -scheme "Bewly Safari" \
             -configuration Release \
             -derivedDataPath build-derived \
             CODE_SIGN_IDENTITY="-" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
             build
-          APP="build-derived/Build/Products/Release/BewlyBewly Safari.app"
+          APP="build-derived/Build/Products/Release/Bewly Safari.app"
           cp safari/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
-          cp extension/icons/icon-512.png "$APP/Contents/Resources/Icon.png"
-          codesign --force --sign - --entitlements safari/entitlements.plist "$APP/Contents/PlugIns/BewlyBewly Safari Extension.appex"
+          cp safari/AppIcon-512.png "$APP/Contents/Resources/Icon.png"
+          xattr -cr "$APP"
+          codesign --force --sign - --entitlements safari/entitlements.plist "$APP/Contents/PlugIns/Bewly Safari Extension.appex"
           codesign --force --sign - --entitlements safari/entitlements.plist "$APP"
 
       - name: Package .app artifact
         run: |
           mkdir -p release
-          cp -R "build-derived/Build/Products/Release/BewlyBewly Safari.app" release/
+          cp -R "build-derived/Build/Products/Release/Bewly Safari.app" release/
           cd release
-          zip -r "BewlyBewly-Safari-macOS.zip" "BewlyBewly Safari.app"
+          zip -r "Bewly-Safari-macOS.zip" "Bewly Safari.app"
 
       - name: Upload macOS Safari App Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: BewlyBewly-Safari-macOS
-          path: release/BewlyBewly-Safari-macOS.zip
+          name: Bewly-Safari-macOS
+          path: release/Bewly-Safari-macOS.zip

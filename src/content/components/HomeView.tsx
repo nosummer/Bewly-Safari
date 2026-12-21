@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks'
 import {
+  getBangumiVideos,
   getFollowingVideos,
+  getLiveVideos,
   getPopularVideos,
   getRankingVideos,
   getRecommendVideos,
   getWatchLaterList,
 } from '../../shared/bilibili-api'
 import { WALLPAPER_PRESETS } from '../../shared/settings'
-import type { BewlySettings, HomeTabId, UserInfo, VideoItem } from '../../shared/types'
-import { IconRefresh } from './Icons'
+import type { BewlySettings, CardLayoutMode, HomeTabId, UserInfo, VideoItem } from '../../shared/types'
+import { IconGrid, IconGridCompact, IconList, IconRefresh } from './Icons'
 import { SearchBar } from './SearchBar'
 import { VideoCard } from './VideoCard'
 
@@ -17,14 +19,18 @@ interface HomeViewProps {
   isDark: boolean
   user: UserInfo
   topBarHidden: boolean
+  refreshSignal: number
+  onChangeLayout: (layout: CardLayoutMode) => void
   onNotify: (msg: string) => void
 }
 
 const TAB_LABELS: Record<HomeTabId, string> = {
-  'for-you': '为你推荐',
-  following: '关注动态',
-  trending: '综合热门',
-  ranking: '全站排行',
+  'for-you': '个性推荐',
+  following: '正在关注',
+  bangumi: '订阅剧集',
+  trending: '热门视频',
+  ranking: '排行',
+  live: '直播',
   'watch-later': '稍后再看',
 }
 
@@ -39,12 +45,21 @@ function getGreeting(uname?: string): string {
   return uname ? `${prefix}，${uname}` : `${prefix}，探索 Bilibili`
 }
 
-export function HomeView({ settings, isDark, user, topBarHidden, onNotify }: HomeViewProps) {
+export function HomeView({
+  settings,
+  isDark,
+  user,
+  topBarHidden,
+  refreshSignal,
+  onChangeLayout,
+  onNotify,
+}: HomeViewProps) {
   const visibleTabs = settings.visibleHomeTabs.length > 0 ? settings.visibleHomeTabs : (['for-you', 'trending'] as HomeTabId[])
   const [activeTab, setActiveTab] = useState<HomeTabId>(
     visibleTabs.includes(settings.defaultHomeTab) ? settings.defaultHomeTab : visibleTabs[0],
   )
   const [videos, setVideos] = useState<VideoItem[]>([])
+  const [dismissedIds, setDismissedIds] = useState<Set<string>>(new Set())
   const [loading, setLoading] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState('')
@@ -76,6 +91,12 @@ export function HomeView({ settings, isDark, user, topBarHidden, onNotify }: Hom
         } else if (tab === 'ranking') {
           fetched = await getRankingVideos(0)
           more = false
+        } else if (tab === 'bangumi') {
+          fetched = await getBangumiVideos()
+          more = false
+        } else if (tab === 'live') {
+          fetched = await getLiveVideos(nextPage)
+          more = fetched.length > 0
         } else if (tab === 'following') {
           const res = await getFollowingVideos(reset ? '' : nextOffset)
           fetched = res.items
@@ -109,6 +130,22 @@ export function HomeView({ settings, isDark, user, topBarHidden, onNotify }: Hom
     fetchTab(activeTab, true, 1, '')
   }, [activeTab, fetchTab])
 
+  const handleRefresh = useCallback(() => {
+    setPage((prev) => {
+      const next = prev + 1
+      setDynOffset('')
+      fetchTab(activeTab, true, activeTab === 'for-you' ? next : 1, '')
+      return next
+    })
+  }, [activeTab, fetchTab])
+
+  // Trigger refresh when Dock's floating refresh button is clicked
+  useEffect(() => {
+    if (refreshSignal > 0) {
+      handleRefresh()
+    }
+  }, [refreshSignal, handleRefresh])
+
   // Infinite scroll observer
   useEffect(() => {
     const el = sentinelRef.current
@@ -127,13 +164,6 @@ export function HomeView({ settings, isDark, user, topBarHidden, onNotify }: Hom
     return () => observer.disconnect()
   }, [activeTab, dynOffset, fetchTab, hasMore, loading, loadingMore, page])
 
-  const handleRefresh = () => {
-    const next = page + 1
-    setPage(next)
-    setDynOffset('')
-    fetchTab(activeTab, true, activeTab === 'for-you' ? next : 1, '')
-  }
-
   // Resolve wallpaper style
   const preset = WALLPAPER_PRESETS.find((p) => p.id === settings.wallpaperPresetId) ?? WALLPAPER_PRESETS[0]
   const wallpaperStyle: Record<string, string> = {}
@@ -146,7 +176,17 @@ export function HomeView({ settings, isDark, user, topBarHidden, onNotify }: Hom
   }
 
   const maskAlpha = settings.wallpaperMode === 'custom' ? settings.wallpaperMaskOpacity / 100 : 0
-  const gridColClass = settings.gridColumns >= 3 && settings.gridColumns <= 5 ? `cols-${settings.gridColumns}` : ''
+  const layout = settings.cardLayout ?? 'grid'
+  const gridColClass =
+    layout === 'list'
+      ? 'layout-list'
+      : layout === 'compact'
+        ? 'layout-compact'
+        : settings.gridColumns >= 3 && settings.gridColumns <= 5
+          ? `cols-${settings.gridColumns}`
+          : ''
+
+  const visibleVideos = videos.filter((v) => !dismissedIds.has(v.id))
 
   return (
     <main class="bewly-home-root">
@@ -171,7 +211,7 @@ export function HomeView({ settings, isDark, user, topBarHidden, onNotify }: Hom
         )}
 
         <div class={`bewly-tabs-row ${topBarHidden ? 'topbar-hidden' : ''}`}>
-          <div class="bewly-tabs glass" role="tablist">
+          <div class="bewly-tabs liquid-glass" role="tablist">
             {visibleTabs.map((tabId) => (
               <button
                 key={tabId}
@@ -186,10 +226,39 @@ export function HomeView({ settings, isDark, user, topBarHidden, onNotify }: Hom
             ))}
           </div>
 
-          <button type="button" class="bewly-refresh-btn glass" onClick={handleRefresh}>
-            <IconRefresh size={15} />
-            <span>换一换</span>
-          </button>
+          <div class="bewly-tabs-tools">
+            <div class="bewly-layout-switcher liquid-glass" role="group" aria-label="视图切换">
+              <button
+                type="button"
+                class={layout === 'grid' ? 'active' : ''}
+                title="标准网格"
+                onClick={() => onChangeLayout('grid')}
+              >
+                <IconGrid size={15} />
+              </button>
+              <button
+                type="button"
+                class={layout === 'compact' ? 'active' : ''}
+                title="紧凑网格"
+                onClick={() => onChangeLayout('compact')}
+              >
+                <IconGridCompact size={15} />
+              </button>
+              <button
+                type="button"
+                class={layout === 'list' ? 'active' : ''}
+                title="列表模式"
+                onClick={() => onChangeLayout('list')}
+              >
+                <IconList size={15} />
+              </button>
+            </div>
+
+            <button type="button" class="bewly-refresh-btn liquid-glass" onClick={handleRefresh}>
+              <IconRefresh size={15} />
+              <span>换一换</span>
+            </button>
+          </div>
         </div>
 
         {loading ? (
@@ -212,7 +281,7 @@ export function HomeView({ settings, isDark, user, topBarHidden, onNotify }: Hom
               重新加载
             </button>
           </div>
-        ) : videos.length === 0 ? (
+        ) : visibleVideos.length === 0 ? (
           <div class="bewly-center-status">
             <div>
               {activeTab === 'following' || activeTab === 'watch-later'
@@ -226,8 +295,15 @@ export function HomeView({ settings, isDark, user, topBarHidden, onNotify }: Hom
         ) : (
           <>
             <div class={`bewly-video-grid ${gridColClass}`}>
-              {videos.map((video) => (
-                <VideoCard key={video.id} video={video} openInNewTab={settings.openInNewTab} onNotify={onNotify} />
+              {visibleVideos.map((video) => (
+                <VideoCard
+                  key={video.id}
+                  video={video}
+                  layout={layout}
+                  openInNewTab={settings.openInNewTab}
+                  onNotify={onNotify}
+                  onDismiss={(id) => setDismissedIds((prev) => new Set(prev).add(id))}
+                />
               ))}
             </div>
 
@@ -237,7 +313,7 @@ export function HomeView({ settings, isDark, user, topBarHidden, onNotify }: Hom
               ) : hasMore ? (
                 <button
                   type="button"
-                  class="bewly-refresh-btn glass"
+                  class="bewly-refresh-btn liquid-glass"
                   onClick={() => {
                     const next = page + 1
                     setPage(next)
