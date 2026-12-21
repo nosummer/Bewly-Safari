@@ -214,7 +214,11 @@ export function HomeView({
             {settings.showGreeting && <h1 class="bewly-greeting">{getGreeting(user.isLogin ? user.uname : undefined)}</h1>}
             {settings.showSearchOnHome && (
               <div class="bewly-hero-search">
-                <SearchBar hero openInNewTab={settings.openInNewTab} />
+                <SearchBar
+                  hero
+                  openInNewTab={settings.openInNewTab}
+                  placeholder={t(settings.language, 'searchPlaceholder')}
+                />
               </div>
             )}
           </section>

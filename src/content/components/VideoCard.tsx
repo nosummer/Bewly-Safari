@@ -158,6 +158,7 @@ export function VideoCard({
             loop
             playsInline
             preload="metadata"
+            onError={() => setPreviewVisible(false)}
           />
         )}
         {video.duration > 0 && <span class="bewly-card-duration">{formatDuration(video.duration)}</span>}

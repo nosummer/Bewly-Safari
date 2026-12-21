@@ -6,6 +6,7 @@ import {
   getUnreadMessages,
   getWatchLaterList,
 } from '../../shared/bilibili-api'
+import { t } from '../../shared/i18n'
 import type {
   BewlySettings,
   FavoriteItem,
@@ -143,6 +144,12 @@ export function TopBar({ settings, user, isHome, onHiddenChange }: TopBarProps) 
   useEffect(() => {
     onHiddenChange?.(hidden)
   }, [hidden, onHiddenChange])
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current)
+    }
+  }, [])
 
   useEffect(() => {
     if (user.isLogin) {
@@ -370,7 +377,12 @@ export function TopBar({ settings, user, isHome, onHiddenChange }: TopBarProps) 
 
       {/* 视口绝对居中搜索栏 */}
       <div class="bewly-topbar-center">
-        {showCenterSearch && <SearchBar openInNewTab={settings.openInNewTab} />}
+        {showCenterSearch && (
+          <SearchBar
+            openInNewTab={settings.openInNewTab}
+            placeholder={t(settings.language, 'searchPlaceholder')}
+          />
+        )}
       </div>
 
       {/* 右上角原版图标栏（悬停弹窗 + 滚动自动加载更多） */}

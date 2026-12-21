@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'preact/hooks'
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks'
 import { getUserInfo } from '../../shared/bilibili-api'
 import { extApi } from '../../shared/browser'
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, subscribeSettings } from '../../shared/settings'
@@ -39,6 +39,7 @@ export function App({ hostElement, isHomePage }: AppProps) {
   const [activeView, setActiveView] = useState<ActivePageView>('home')
   const [refreshSignal, setRefreshSignal] = useState(0)
   const [toast, setToast] = useState('')
+  const toastTimerRef = useRef<number | null>(null)
 
   const isDark = settings.theme === 'dark' || (settings.theme === 'auto' && systemDark)
   const homeActive = settings.enabled && isHomePage && settings.useBewlyHome
@@ -176,10 +177,18 @@ export function App({ hostElement, isHomePage }: AppProps) {
   }, [])
 
   const notify = useCallback((msg: string) => {
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current)
     setToast(msg)
-    window.setTimeout(() => {
-      setToast((current) => (current === msg ? '' : current))
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast('')
+      toastTimerRef.current = null
     }, 2400)
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current)
+    }
   }, [])
 
   const handleToggleTheme = () => {

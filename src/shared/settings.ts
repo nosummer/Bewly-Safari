@@ -88,7 +88,7 @@ export const DEFAULT_SETTINGS: BewlySettings = {
   useBewlyHome: true,
   defaultHomeTab: 'for-you',
   visibleHomeTabs: ['for-you', 'following', 'bangumi', 'trending', 'ranking', 'live', 'watch-later'],
-  showSearchOnHome: true,
+  showSearchOnHome: false,
   showGreeting: true,
 
   wallpaperMode: 'preset',
