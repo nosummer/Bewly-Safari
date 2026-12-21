@@ -20,7 +20,7 @@ interface HomeViewProps {
   user: UserInfo
   topBarHidden: boolean
   refreshSignal: number
-  onChangeLayout: (layout: CardLayoutMode) => void
+  onChangeTabLayout: (tabId: HomeTabId, layout: CardLayoutMode) => void
   onNotify: (msg: string) => void
 }
 
@@ -51,13 +51,11 @@ export function HomeView({
   user,
   topBarHidden,
   refreshSignal,
-  onChangeLayout,
+  onChangeTabLayout,
   onNotify,
 }: HomeViewProps) {
   const visibleTabs = settings.visibleHomeTabs.length > 0 ? settings.visibleHomeTabs : (['for-you', 'trending'] as HomeTabId[])
-  const [activeTab, setActiveTab] = useState<HomeTabId>(
-    visibleTabs.includes(settings.defaultHomeTab) ? settings.defaultHomeTab : visibleTabs[0],
-  )
+  const [activeTab, setActiveTab] = useState<HomeTabId>(visibleTabs[0])
   const [videos, setVideos] = useState<VideoItem[]>([])
   const [dismissedIds, setDismissedIds] = useState<Set<string>>(new Set())
   const [loading, setLoading] = useState(true)
@@ -125,6 +123,12 @@ export function HomeView({
   )
 
   useEffect(() => {
+    if (!visibleTabs.includes(activeTab)) {
+      setActiveTab(visibleTabs[0])
+    }
+  }, [activeTab, visibleTabs])
+
+  useEffect(() => {
     setPage(1)
     setDynOffset('')
     fetchTab(activeTab, true, 1, '')
@@ -177,7 +181,7 @@ export function HomeView({
 
   const hasHero = settings.showGreeting || settings.showSearchOnHome
   const maskAlpha = settings.wallpaperMode === 'custom' ? settings.wallpaperMaskOpacity / 100 : 0
-  const layout = settings.cardLayout ?? 'grid'
+  const layout = settings.tabCardLayouts?.[activeTab] ?? settings.cardLayout ?? 'grid'
   const gridColClass =
     layout === 'list'
       ? 'layout-list'
@@ -232,24 +236,24 @@ export function HomeView({
               <button
                 type="button"
                 class={layout === 'grid' ? 'active' : ''}
-                title="标准网格"
-                onClick={() => onChangeLayout('grid')}
+                title="标准网格（绑定当前分区）"
+                onClick={() => onChangeTabLayout(activeTab, 'grid')}
               >
                 <IconGrid size={15} />
               </button>
               <button
                 type="button"
                 class={layout === 'compact' ? 'active' : ''}
-                title="紧凑网格"
-                onClick={() => onChangeLayout('compact')}
+                title="紧凑网格（绑定当前分区）"
+                onClick={() => onChangeTabLayout(activeTab, 'compact')}
               >
                 <IconGridCompact size={15} />
               </button>
               <button
                 type="button"
                 class={layout === 'list' ? 'active' : ''}
-                title="列表模式"
-                onClick={() => onChangeLayout('list')}
+                title="列表模式（绑定当前分区）"
+                onClick={() => onChangeTabLayout(activeTab, 'list')}
               >
                 <IconList size={15} />
               </button>

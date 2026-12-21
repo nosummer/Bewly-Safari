@@ -61,6 +61,7 @@ export const DEFAULT_SETTINGS: BewlySettings = {
   openInNewTab: true,
   gridColumns: 0,
   cardLayout: 'grid',
+  tabCardLayouts: {},
 
   showTopBar: true,
   autoHideTopBar: false,

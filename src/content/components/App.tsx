@@ -140,7 +140,12 @@ export function App({ hostElement, isHomePage }: AppProps) {
           user={user}
           topBarHidden={topBarHidden || !settings.showTopBar}
           refreshSignal={refreshSignal}
-          onChangeLayout={(cardLayout) => updateSettings({ cardLayout })}
+          onChangeTabLayout={(tabId, cardLayout) =>
+            updateSettings({
+              cardLayout,
+              tabCardLayouts: { ...(settings.tabCardLayouts ?? {}), [tabId]: cardLayout },
+            })
+          }
           onNotify={notify}
         />
       )}

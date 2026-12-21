@@ -12,8 +12,9 @@ export interface BewlySettings {
   accentColor: string
   frostedGlass: boolean
   openInNewTab: boolean
-  gridColumns: number // 0 = auto responsive, or 3..5
+  gridColumns: number // 0 = auto responsive, or 4..6
   cardLayout: CardLayoutMode
+  tabCardLayouts: Partial<Record<HomeTabId, CardLayoutMode>>
 
   // TopBar
   showTopBar: boolean

@@ -94,8 +94,25 @@ export function SettingsModal({ settings, isDark, onUpdate, onReset, onClose }: 
     const next = exists
       ? settings.visibleHomeTabs.filter((t) => t !== id)
       : [...settings.visibleHomeTabs, id]
-    onUpdate({ visibleHomeTabs: next })
+    onUpdate({ visibleHomeTabs: next, defaultHomeTab: next[0] })
   }
+
+  const moveHomeTab = (id: HomeTabId, dir: -1 | 1) => {
+    const curr = [...settings.visibleHomeTabs]
+    const idx = curr.indexOf(id)
+    if (idx < 0) return
+    const targetIdx = idx + dir
+    if (targetIdx < 0 || targetIdx >= curr.length) return
+    ;[curr[idx], curr[targetIdx]] = [curr[targetIdx], curr[idx]]
+    onUpdate({ visibleHomeTabs: curr, defaultHomeTab: curr[0] })
+  }
+
+  const orderedTabs = [
+    ...settings.visibleHomeTabs
+      .map((id) => ALL_TABS.find((t) => t.id === id))
+      .filter((t): t is { id: HomeTabId; label: string } => Boolean(t)),
+    ...ALL_TABS.filter((t) => !settings.visibleHomeTabs.includes(t.id)),
+  ]
 
   return (
     <div
@@ -138,7 +155,7 @@ export function SettingsModal({ settings, isDark, onUpdate, onReset, onClose }: 
           </button>
         </aside>
 
-        <section class="bewly-modal-content" onWheel={trapModalWheel}>
+        <div class="bewly-modal-right">
           <div class="bewly-modal-head">
             <h2>
               {section === 'general' && '通用设置'}
@@ -150,6 +167,8 @@ export function SettingsModal({ settings, isDark, onUpdate, onReset, onClose }: 
               <IconClose size={18} />
             </button>
           </div>
+
+          <section class="bewly-modal-content" onWheel={trapModalWheel}>
 
           {section === 'general' && (
             <div class="bewly-setting-group">
@@ -529,28 +548,55 @@ export function SettingsModal({ settings, isDark, onUpdate, onReset, onClose }: 
                 />
               </div>
 
-              <div class="bewly-setting-row" style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
+              <div class="bewly-setting-row" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
                 <div class="bewly-setting-label">
-                  <strong>首页显示的分区标签</strong>
-                  <span>至少保留 1 个标签</span>
+                  <strong>首页显示的分区标签（可排序）</strong>
+                  <span>至少保留 1 个标签；排在第一位的分区将作为首页默认显示，且每个分区可在首页右上角独立绑定专属排列方式（标准网格 / 紧凑网格 / 列表模式）</span>
                 </div>
-                <div class="bewly-chip-row" style={{ padding: 0 }}>
-                  {ALL_TABS.map((tab) => {
-                    const active = settings.visibleHomeTabs.includes(tab.id)
+                <div class="bewly-tab-sort-list">
+                  {orderedTabs.map((tab) => {
+                    const visibleIdx = settings.visibleHomeTabs.indexOf(tab.id)
+                    const active = visibleIdx >= 0
+                    const tabLayout = settings.tabCardLayouts?.[tab.id]
+                    const layoutLabel =
+                      tabLayout === 'list' ? '列表' : tabLayout === 'compact' ? '紧凑' : tabLayout === 'grid' ? '标准' : ''
                     return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        class="bewly-chip"
-                        style={
-                          active
-                            ? { background: 'var(--bewly-accent)', color: '#fff', fontWeight: 600 }
-                            : undefined
-                        }
-                        onClick={() => toggleHomeTab(tab.id)}
-                      >
-                        {tab.label}
-                      </button>
+                      <div key={tab.id} class={`bewly-tab-sort-item ${active ? '' : 'inactive'}`}>
+                        <div class="bewly-tab-sort-left">
+                          <span class="bewly-tab-sort-name">{tab.label}</span>
+                          {visibleIdx === 0 && <span class="bewly-badge">默认首页</span>}
+                          {active && layoutLabel && <span class="bewly-tab-layout-tag">{layoutLabel}</span>}
+                        </div>
+                        <div class="bewly-tab-sort-actions">
+                          {active && (
+                            <>
+                              <button
+                                type="button"
+                                class="bewly-sort-btn"
+                                disabled={visibleIdx === 0}
+                                title="上移"
+                                onClick={() => moveHomeTab(tab.id, -1)}
+                              >
+                                ↑
+                              </button>
+                              <button
+                                type="button"
+                                class="bewly-sort-btn"
+                                disabled={visibleIdx === settings.visibleHomeTabs.length - 1}
+                                title="下移"
+                                onClick={() => moveHomeTab(tab.id, 1)}
+                              >
+                                ↓
+                              </button>
+                            </>
+                          )}
+                          <button
+                            type="button"
+                            class={`bewly-switch ${active ? 'on' : ''}`}
+                            onClick={() => toggleHomeTab(tab.id)}
+                          />
+                        </div>
+                      </div>
                     )
                   })}
                 </div>
@@ -558,11 +604,12 @@ export function SettingsModal({ settings, isDark, onUpdate, onReset, onClose }: 
             </div>
           )}
 
-          <div style={{ marginTop: 'auto', fontSize: '12px', color: 'var(--bewly-text-3)', display: 'flex', justifyContent: 'space-between' }}>
-            <span>Bewly Safari v1.0.0 · 轻量级 Safari 专属版</span>
-            <span>默认配置已实时同步</span>
-          </div>
-        </section>
+            <div style={{ marginTop: 'auto', fontSize: '12px', color: 'var(--bewly-text-3)', display: 'flex', justifyContent: 'space-between' }}>
+              <span>Bewly Safari v1.0.0 · 轻量级 Safari 专属版</span>
+              <span>默认配置已实时同步</span>
+            </div>
+          </section>
+        </div>
       </div>
     </div>
   )
