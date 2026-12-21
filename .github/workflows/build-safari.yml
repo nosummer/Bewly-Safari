@@ -40,7 +40,7 @@ jobs:
             --force \
             --no-open
 
-      - name: Build macOS Safari Extension App (Unsigned)
+      - name: Build macOS Safari Extension App (Ad-Hoc Signed)
         run: |
           xcodebuild \
             -project "safari-xcode/BewlyBewly Safari/BewlyBewly Safari.xcodeproj" \
@@ -51,6 +51,9 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
             build
+          APP="build-derived/Build/Products/Release/BewlyBewly Safari.app"
+          codesign --force --sign - --entitlements safari/entitlements.plist "$APP/Contents/PlugIns/BewlyBewly Safari Extension.appex"
+          codesign --force --sign - --entitlements safari/entitlements.plist "$APP"
 
       - name: Package .app artifact
         run: |
