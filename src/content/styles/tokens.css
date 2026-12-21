@@ -1,0 +1,1112 @@
+/* Apple VisionOS / macOS inspired design tokens for BewlyBewly Safari */
+
+:host {
+  --bewly-accent: #00a1d6;
+  --bewly-accent-soft: rgba(0, 161, 214, 0.14);
+  --bewly-accent-hover: #00b5e5;
+  --bewly-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+
+  /* Light Mode (Default) */
+  --bewly-bg: #f5f7fa;
+  --bewly-surface: rgba(255, 255, 255, 0.72);
+  --bewly-surface-strong: rgba(255, 255, 255, 0.88);
+  --bewly-surface-elevated: rgba(255, 255, 255, 0.94);
+  --bewly-surface-hover: rgba(0, 0, 0, 0.05);
+  --bewly-card-bg: rgba(255, 255, 255, 0.78);
+  --bewly-border: rgba(0, 0, 0, 0.08);
+  --bewly-border-highlight: rgba(255, 255, 255, 0.65);
+  --bewly-text: #1d1d1f;
+  --bewly-text-2: rgba(29, 29, 31, 0.68);
+  --bewly-text-3: rgba(29, 29, 31, 0.45);
+  --bewly-shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.05);
+  --bewly-shadow-md: 0 10px 30px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --bewly-shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.16), 0 2px 8px rgba(0, 0, 0, 0.06);
+  --bewly-scrim: rgba(0, 0, 0, 0.32);
+
+  /* Motion */
+  --bewly-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --bewly-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --bewly-blur: 24px;
+  --bewly-radius-sm: 10px;
+  --bewly-radius-md: 16px;
+  --bewly-radius-lg: 22px;
+  --bewly-radius-pill: 9999px;
+
+  font-family: var(--bewly-font);
+  color: var(--bewly-text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+:host([data-theme="dark"]) {
+  --bewly-bg: #0e1117;
+  --bewly-surface: rgba(26, 30, 38, 0.72);
+  --bewly-surface-strong: rgba(28, 32, 41, 0.88);
+  --bewly-surface-elevated: rgba(34, 39, 49, 0.94);
+  --bewly-surface-hover: rgba(255, 255, 255, 0.08);
+  --bewly-card-bg: rgba(26, 30, 38, 0.76);
+  --bewly-border: rgba(255, 255, 255, 0.1);
+  --bewly-border-highlight: rgba(255, 255, 255, 0.14);
+  --bewly-text: #f5f5f7;
+  --bewly-text-2: rgba(245, 245, 247, 0.72);
+  --bewly-text-3: rgba(245, 245, 247, 0.48);
+  --bewly-shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.28);
+  --bewly-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.36), 0 1px 2px rgba(0, 0, 0, 0.2);
+  --bewly-shadow-lg: 0 28px 72px rgba(0, 0, 0, 0.56), 0 2px 10px rgba(0, 0, 0, 0.3);
+  --bewly-scrim: rgba(0, 0, 0, 0.58);
+}
+
+:host([data-glass="false"]) {
+  --bewly-blur: 0px;
+  --bewly-surface: var(--bewly-surface-elevated);
+  --bewly-surface-strong: var(--bewly-surface-elevated);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+button, input {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  padding: 0;
+  transition: transform 120ms var(--bewly-ease-out), background-color 180ms ease, color 180ms ease, opacity 180ms ease;
+}
+
+button:active {
+  transform: scale(0.96);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.glass {
+  background: var(--bewly-surface);
+  -webkit-backdrop-filter: blur(var(--bewly-blur)) saturate(180%);
+  backdrop-filter: blur(var(--bewly-blur)) saturate(180%);
+  border: 1px solid var(--bewly-border);
+  box-shadow: var(--bewly-shadow-md), inset 0 1px 0 var(--bewly-border-highlight);
+}
+
+.glass-strong {
+  background: var(--bewly-surface-strong);
+  -webkit-backdrop-filter: blur(calc(var(--bewly-blur) * 1.2)) saturate(190%);
+  backdrop-filter: blur(calc(var(--bewly-blur) * 1.2)) saturate(190%);
+  border: 1px solid var(--bewly-border);
+  box-shadow: var(--bewly-shadow-lg), inset 0 1px 0 var(--bewly-border-highlight);
+}
+
+/* TopBar */
+.bewly-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  gap: 16px;
+  background: transparent;
+  transition: background-color 240ms var(--bewly-spring), border-color 240ms ease, backdrop-filter 240ms ease;
+}
+
+.bewly-topbar.scrolled {
+  background: var(--bewly-surface);
+  -webkit-backdrop-filter: blur(var(--bewly-blur)) saturate(180%);
+  backdrop-filter: blur(var(--bewly-blur)) saturate(180%);
+  border-bottom: 1px solid var(--bewly-border);
+}
+
+.bewly-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+  padding: 6px 12px 6px 8px;
+  border-radius: var(--bewly-radius-pill);
+  transition: background-color 180ms ease;
+}
+
+.bewly-brand:hover {
+  background: var(--bewly-surface-hover);
+}
+
+.bewly-brand-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--bewly-accent), #34c7e8);
+  color: #fff;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--bewly-accent) 38%, transparent);
+}
+
+.bewly-topbar-center {
+  flex: 1;
+  max-width: 520px;
+  display: flex;
+  justify-content: center;
+}
+
+.bewly-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+}
+
+.bewly-icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--bewly-radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--bewly-text-2);
+  position: relative;
+}
+
+.bewly-icon-btn:hover {
+  background: var(--bewly-surface-hover);
+  color: var(--bewly-text);
+}
+
+.bewly-icon-btn.active {
+  background: var(--bewly-accent-soft);
+  color: var(--bewly-accent);
+}
+
+.bewly-avatar-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--bewly-radius-pill);
+  overflow: hidden;
+  border: 2px solid var(--bewly-border);
+  margin-left: 4px;
+  display: grid;
+  place-items: center;
+  background: var(--bewly-surface-strong);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.bewly-avatar-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Popover */
+.bewly-popover {
+  position: absolute;
+  top: 48px;
+  right: 0;
+  width: 340px;
+  max-height: 460px;
+  overflow-y: auto;
+  border-radius: var(--bewly-radius-lg);
+  padding: 14px;
+  transform-origin: top right;
+  animation: bewly-pop-in 220ms var(--bewly-spring);
+  z-index: 2147483100;
+}
+
+.bewly-popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.bewly-popover-link {
+  font-size: 12px;
+  color: var(--bewly-accent);
+  font-weight: 500;
+}
+
+.bewly-mini-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bewly-mini-item {
+  display: flex;
+  gap: 10px;
+  padding: 6px;
+  border-radius: 12px;
+  transition: background-color 150ms ease;
+}
+
+.bewly-mini-item:hover {
+  background: var(--bewly-surface-hover);
+}
+
+.bewly-mini-thumb {
+  width: 96px;
+  height: 54px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--bewly-surface-hover);
+}
+
+.bewly-mini-meta {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  flex: 1;
+}
+
+.bewly-mini-title {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.bewly-mini-sub {
+  font-size: 11px;
+  color: var(--bewly-text-3);
+}
+
+/* SearchBar */
+.bewly-search-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.bewly-search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 44px;
+  padding: 0 14px 0 16px;
+  border-radius: var(--bewly-radius-pill);
+  transition: box-shadow 200ms ease, border-color 200ms ease, transform 200ms var(--bewly-spring);
+}
+
+.bewly-search-box.hero {
+  height: 52px;
+  padding: 0 16px 0 20px;
+}
+
+.bewly-search-box:focus-within {
+  border-color: var(--bewly-accent);
+  box-shadow: 0 0 0 3px var(--bewly-accent-soft), var(--bewly-shadow-md);
+}
+
+.bewly-search-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  color: var(--bewly-text);
+  min-width: 0;
+}
+
+.bewly-search-box.hero .bewly-search-input {
+  font-size: 15px;
+}
+
+.bewly-search-input::placeholder {
+  color: var(--bewly-text-3);
+}
+
+.bewly-search-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  right: 0;
+  border-radius: var(--bewly-radius-lg);
+  padding: 12px;
+  z-index: 2147483200;
+  transform-origin: top center;
+  animation: bewly-pop-in 200ms var(--bewly-spring);
+}
+
+.bewly-search-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--bewly-text-3);
+  padding: 4px 8px 8px;
+}
+
+.bewly-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 4px 8px;
+}
+
+.bewly-chip {
+  padding: 5px 12px;
+  border-radius: var(--bewly-radius-pill);
+  background: var(--bewly-surface-hover);
+  font-size: 12px;
+  color: var(--bewly-text-2);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.bewly-chip:hover {
+  background: var(--bewly-accent-soft);
+  color: var(--bewly-accent);
+}
+
+.bewly-suggest-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  text-align: left;
+  font-size: 13.5px;
+  color: var(--bewly-text);
+}
+
+.bewly-suggest-item:hover,
+.bewly-suggest-item.selected {
+  background: var(--bewly-surface-hover);
+}
+
+/* Floating Dock (macOS / VisionOS style) */
+.bewly-dock {
+  position: fixed;
+  z-index: 2147483050;
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 24px;
+  transition: transform 280ms var(--bewly-spring), opacity 220ms ease;
+}
+
+.bewly-dock.pos-left {
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  flex-direction: column;
+}
+
+.bewly-dock.pos-right {
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  flex-direction: column;
+}
+
+.bewly-dock.pos-bottom {
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  flex-direction: row;
+}
+
+.bewly-dock.auto-hide.pos-left {
+  transform: translate(-72%, -50%);
+  opacity: 0.45;
+}
+
+.bewly-dock.auto-hide.pos-left:hover {
+  transform: translate(0, -50%);
+  opacity: 1;
+}
+
+.bewly-dock.auto-hide.pos-right {
+  transform: translate(72%, -50%);
+  opacity: 0.45;
+}
+
+.bewly-dock.auto-hide.pos-right:hover {
+  transform: translate(0, -50%);
+  opacity: 1;
+}
+
+.bewly-dock.auto-hide.pos-bottom {
+  transform: translate(-50%, 72%);
+  opacity: 0.45;
+}
+
+.bewly-dock.auto-hide.pos-bottom:hover {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}
+
+.bewly-dock-item {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  color: var(--bewly-text-2);
+  position: relative;
+}
+
+.bewly-dock-item:hover {
+  background: var(--bewly-surface-hover);
+  color: var(--bewly-text);
+  transform: scale(1.08);
+}
+
+.bewly-dock-item.active {
+  background: var(--bewly-accent);
+  color: #fff;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--bewly-accent) 40%, transparent);
+}
+
+.bewly-dock-divider {
+  background: var(--bewly-border);
+  margin: 2px;
+}
+
+.bewly-dock.pos-left .bewly-dock-divider,
+.bewly-dock.pos-right .bewly-dock-divider {
+  height: 1px;
+  width: 24px;
+  align-self: center;
+}
+
+.bewly-dock.pos-bottom .bewly-dock-divider {
+  width: 1px;
+  height: 24px;
+  align-self: center;
+}
+
+/* Home View */
+.bewly-home-root {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  padding: 80px 40px 100px 92px;
+  color: var(--bewly-text);
+}
+
+.bewly-home-root.dock-right {
+  padding: 80px 92px 100px 40px;
+}
+
+.bewly-home-root.dock-bottom,
+.bewly-home-root.dock-none {
+  padding: 80px 40px 110px 40px;
+}
+
+.bewly-wallpaper-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-color: var(--bewly-bg);
+  background-size: cover;
+  background-position: center;
+  transition: opacity 300ms ease;
+}
+
+.bewly-wallpaper-mask {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.bewly-home-inner {
+  max-width: 1480px;
+  margin: 0 auto;
+}
+
+.bewly-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 28px 0 36px;
+  gap: 18px;
+}
+
+.bewly-greeting {
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  margin: 0;
+}
+
+.bewly-hero-search {
+  width: 100%;
+  max-width: 600px;
+}
+
+/* Tabs Bar */
+.bewly-tabs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.bewly-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border-radius: var(--bewly-radius-pill);
+}
+
+.bewly-tab-btn {
+  padding: 8px 18px;
+  border-radius: var(--bewly-radius-pill);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--bewly-text-2);
+}
+
+.bewly-tab-btn:hover {
+  color: var(--bewly-text);
+  background: var(--bewly-surface-hover);
+}
+
+.bewly-tab-btn.active {
+  background: var(--bewly-accent);
+  color: #fff;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--bewly-accent) 34%, transparent);
+}
+
+.bewly-refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: var(--bewly-radius-pill);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--bewly-text);
+}
+
+.bewly-refresh-btn:hover {
+  border-color: var(--bewly-accent);
+  color: var(--bewly-accent);
+}
+
+/* Video Grid */
+.bewly-video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(276px, 1fr));
+  gap: 22px 20px;
+}
+
+.bewly-video-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.bewly-video-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.bewly-video-grid.cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+/* Video Card */
+.bewly-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--bewly-radius-md);
+  overflow: hidden;
+  background: var(--bewly-card-bg);
+  border: 1px solid var(--bewly-border);
+  box-shadow: var(--bewly-shadow-sm);
+  transition: transform 240ms var(--bewly-spring), box-shadow 240ms ease, border-color 200ms ease;
+}
+
+.bewly-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--bewly-shadow-md);
+  border-color: color-mix(in srgb, var(--bewly-accent) 36%, var(--bewly-border));
+}
+
+.bewly-card-thumb-wrap {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--bewly-surface-hover);
+}
+
+.bewly-card-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 420ms var(--bewly-spring);
+}
+
+.bewly-card:hover .bewly-card-thumb {
+  transform: scale(1.04);
+}
+
+.bewly-card-duration {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.bewly-card-wl-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.62);
+  color: #fff;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 180ms ease, transform 200ms var(--bewly-spring), background-color 180ms ease;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.bewly-card:hover .bewly-card-wl-btn,
+.bewly-card-wl-btn.saved {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.bewly-card-wl-btn.saved {
+  background: var(--bewly-accent);
+}
+
+.bewly-card-body {
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.bewly-card-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.8em;
+}
+
+.bewly-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--bewly-text-2);
+}
+
+.bewly-card-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.bewly-card-author img {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.bewly-card-author span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bewly-card-stats {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--bewly-text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.bewly-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--bewly-accent-soft);
+  color: var(--bewly-accent);
+}
+
+/* Skeleton Loader */
+.bewly-skeleton {
+  background: linear-gradient(90deg, var(--bewly-surface-hover) 25%, rgba(128, 128, 128, 0.14) 50%, var(--bewly-surface-hover) 75%);
+  background-size: 200% 100%;
+  animation: bewly-shimmer 1.4s infinite linear;
+  border-radius: 8px;
+}
+
+/* Settings Modal */
+.bewly-modal-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483500;
+  background: var(--bewly-scrim);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  animation: bewly-fade-in 180ms ease;
+}
+
+.bewly-modal {
+  width: min(820px, 94vw);
+  height: min(620px, 86vh);
+  border-radius: 24px;
+  display: grid;
+  grid-template-columns: 210px 1fr;
+  overflow: hidden;
+  animation: bewly-pop-in 240ms var(--bewly-spring);
+}
+
+.bewly-modal-sidebar {
+  padding: 20px 12px;
+  border-right: 1px solid var(--bewly-border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: rgba(128, 128, 128, 0.04);
+}
+
+.bewly-modal-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  padding: 4px 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bewly-nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--bewly-text-2);
+  text-align: left;
+}
+
+.bewly-nav-btn:hover {
+  background: var(--bewly-surface-hover);
+  color: var(--bewly-text);
+}
+
+.bewly-nav-btn.active {
+  background: var(--bewly-accent);
+  color: #fff;
+}
+
+.bewly-modal-content {
+  padding: 22px 26px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.bewly-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bewly-modal-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.bewly-setting-group {
+  border-radius: 16px;
+  border: 1px solid var(--bewly-border);
+  background: var(--bewly-surface-hover);
+  overflow: hidden;
+}
+
+.bewly-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--bewly-border);
+}
+
+.bewly-setting-row:last-child {
+  border-bottom: none;
+}
+
+.bewly-setting-label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.bewly-setting-label strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.bewly-setting-label span {
+  font-size: 12px;
+  color: var(--bewly-text-3);
+}
+
+/* Apple-style Switch */
+.bewly-switch {
+  width: 46px;
+  height: 26px;
+  border-radius: 999px;
+  background: rgba(128, 128, 128, 0.34);
+  position: relative;
+  flex-shrink: 0;
+  transition: background-color 200ms ease;
+}
+
+.bewly-switch.on {
+  background: var(--bewly-accent);
+}
+
+.bewly-switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  transition: transform 220ms var(--bewly-spring);
+}
+
+.bewly-switch.on::after {
+  transform: translateX(20px);
+}
+
+/* Segmented Control */
+.bewly-segmented {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(128, 128, 128, 0.14);
+  gap: 2px;
+}
+
+.bewly-segmented button {
+  padding: 5px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--bewly-text-2);
+}
+
+.bewly-segmented button.active {
+  background: var(--bewly-surface-elevated);
+  color: var(--bewly-text);
+  box-shadow: var(--bewly-shadow-sm);
+}
+
+/* Swatches & Wallpaper Grid */
+.bewly-swatches {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bewly-swatch {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+}
+
+.bewly-swatch.active {
+  border-color: var(--bewly-text);
+  transform: scale(1.12);
+}
+
+.bewly-wp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  padding: 14px 16px;
+}
+
+.bewly-wp-card {
+  height: 76px;
+  border-radius: 12px;
+  border: 2px solid var(--bewly-border);
+  display: flex;
+  align-items: flex-end;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  overflow: hidden;
+  position: relative;
+}
+
+.bewly-wp-card.active {
+  border-color: var(--bewly-accent);
+  box-shadow: 0 0 0 2px var(--bewly-accent-soft);
+}
+
+.bewly-text-input {
+  width: 240px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--bewly-border);
+  background: var(--bewly-surface-elevated);
+  font-size: 13px;
+  outline: none;
+}
+
+.bewly-text-input:focus {
+  border-color: var(--bewly-accent);
+}
+
+/* Toast */
+.bewly-toast {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  z-index: 2147483600;
+  padding: 11px 18px;
+  border-radius: var(--bewly-radius-pill);
+  font-size: 13.5px;
+  font-weight: 500;
+  animation: bewly-pop-in 220ms var(--bewly-spring);
+}
+
+/* Load more & empty states */
+.bewly-center-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 48px 16px;
+  color: var(--bewly-text-2);
+  font-size: 14px;
+}
+
+.bewly-primary-btn {
+  padding: 10px 22px;
+  border-radius: var(--bewly-radius-pill);
+  background: var(--bewly-accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--bewly-accent) 34%, transparent);
+}
+
+.bewly-primary-btn:hover {
+  filter: brightness(1.06);
+}
+
+@keyframes bewly-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes bewly-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes bewly-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@media (max-width: 900px) {
+  .bewly-home-root {
+    padding: 76px 18px 96px;
+  }
+  .bewly-modal {
+    grid-template-columns: 1fr;
+    height: 88vh;
+  }
+  .bewly-modal-sidebar {
+    flex-direction: row;
+    overflow-x: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--bewly-border);
+    padding: 12px;
+  }
+  .bewly-modal-title {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :host {
+    --bewly-blur: 0px;
+    --bewly-surface: var(--bewly-surface-elevated);
+    --bewly-surface-strong: var(--bewly-surface-elevated);
+  }
+}

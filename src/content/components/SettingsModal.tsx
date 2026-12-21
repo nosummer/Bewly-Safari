@@ -1,0 +1,424 @@
+import { useState } from 'preact/hooks'
+import { ACCENT_PRESETS, DEFAULT_SETTINGS, WALLPAPER_PRESETS } from '../../shared/settings'
+import type { BewlySettings, DockPosition, HomeTabId, ThemeMode, WallpaperMode } from '../../shared/types'
+import { IconClose, IconImage, IconLayout, IconPalette, IconSettings, IconSparkles } from './Icons'
+
+interface SettingsModalProps {
+  settings: BewlySettings
+  isDark: boolean
+  onUpdate: (patch: Partial<BewlySettings>) => void
+  onReset: () => void
+  onClose: () => void
+}
+
+type SectionId = 'general' | 'appearance' | 'wallpaper' | 'layout'
+
+const ALL_TABS: Array<{ id: HomeTabId; label: string }> = [
+  { id: 'for-you', label: '为你推荐' },
+  { id: 'following', label: '关注动态' },
+  { id: 'trending', label: '综合热门' },
+  { id: 'ranking', label: '全站排行' },
+  { id: 'watch-later', label: '稍后再看' },
+]
+
+export function SettingsModal({ settings, isDark, onUpdate, onReset, onClose }: SettingsModalProps) {
+  const [section, setSection] = useState<SectionId>('general')
+
+  const toggleHomeTab = (id: HomeTabId) => {
+    const exists = settings.visibleHomeTabs.includes(id)
+    if (exists && settings.visibleHomeTabs.length <= 1) return
+    const next = exists
+      ? settings.visibleHomeTabs.filter((t) => t !== id)
+      : [...settings.visibleHomeTabs, id]
+    onUpdate({ visibleHomeTabs: next })
+  }
+
+  return (
+    <div
+      class="bewly-modal-scrim"
+      role="dialog"
+      aria-modal="true"
+      aria-label="BewlyBewly Safari 设置"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose()
+      }}
+    >
+      <div class="bewly-modal glass-strong">
+        <aside class="bewly-modal-sidebar">
+          <div class="bewly-modal-title">
+            <IconSparkles size={18} />
+            <span>Bewly 设置</span>
+          </div>
+
+          <button type="button" class={`bewly-nav-btn ${section === 'general' ? 'active' : ''}`} onClick={() => setSection('general')}>
+            <IconSettings size={16} />
+            <span>通用</span>
+          </button>
+          <button type="button" class={`bewly-nav-btn ${section === 'appearance' ? 'active' : ''}`} onClick={() => setSection('appearance')}>
+            <IconPalette size={16} />
+            <span>外观与主题</span>
+          </button>
+          <button type="button" class={`bewly-nav-btn ${section === 'wallpaper' ? 'active' : ''}`} onClick={() => setSection('wallpaper')}>
+            <IconImage size={16} />
+            <span>壁纸与背景</span>
+          </button>
+          <button type="button" class={`bewly-nav-btn ${section === 'layout' ? 'active' : ''}`} onClick={() => setSection('layout')}>
+            <IconLayout size={16} />
+            <span>顶栏与 Dock</span>
+          </button>
+        </aside>
+
+        <section class="bewly-modal-content">
+          <div class="bewly-modal-head">
+            <h2>
+              {section === 'general' && '通用设置'}
+              {section === 'appearance' && '外观与主题'}
+              {section === 'wallpaper' && '壁纸与背景'}
+              {section === 'layout' && '顶栏、Dock 与首页标签'}
+            </h2>
+            <button type="button" class="bewly-icon-btn" aria-label="关闭设置" onClick={onClose}>
+              <IconClose size={18} />
+            </button>
+          </div>
+
+          {section === 'general' && (
+            <div class="bewly-setting-group">
+              <div class="bewly-setting-row">
+                <div class="bewly-setting-label">
+                  <strong>启用 Bewly 首页重构</strong>
+                  <span>在 Bilibili 首页使用现代化卡片流、搜索栏与壁纸</span>
+                </div>
+                <button
+                  type="button"
+                  class={`bewly-switch ${settings.useBewlyHome ? 'on' : ''}`}
+                  onClick={() => onUpdate({ useBewlyHome: !settings.useBewlyHome })}
+                />
+              </div>
+
+              <div class="bewly-setting-row">
+                <div class="bewly-setting-label">
+                  <strong>在新标签页打开视频</strong>
+                  <span>点击视频卡片与搜索结果时保留当前首页</span>
+                </div>
+                <button
+                  type="button"
+                  class={`bewly-switch ${settings.openInNewTab ? 'on' : ''}`}
+                  onClick={() => onUpdate({ openInNewTab: !settings.openInNewTab })}
+                />
+              </div>
+
+              <div class="bewly-setting-row">
+                <div class="bewly-setting-label">
+                  <strong>显示首页问候语</strong>
+                  <span>根据当前时间与登录状态展示顶部欢迎标语</span>
+                </div>
+                <button
+                  type="button"
+                  class={`bewly-switch ${settings.showGreeting ? 'on' : ''}`}
+                  onClick={() => onUpdate({ showGreeting: !settings.showGreeting })}
+                />
+              </div>
+
+              <div class="bewly-setting-row">
+                <div class="bewly-setting-label">
+                  <strong>显示首页居中搜索框</strong>
+                  <span>在首页顶部区域展示大尺寸毛玻璃搜索框</span>
+                </div>
+                <button
+                  type="button"
+                  class={`bewly-switch ${settings.showSearchOnHome ? 'on' : ''}`}
+                  onClick={() => onUpdate({ showSearchOnHome: !settings.showSearchOnHome })}
+                />
+              </div>
+
+              <div class="bewly-setting-row">
+                <div class="bewly-setting-label">
+                  <strong>恢复默认配置</strong>
+                  <span>重置所有外观、壁纸与布局偏好</span>
+                </div>
+                <button
+                  type="button"
+                  class="bewly-chip"
+                  style={{ fontWeight: 600 }}
+                  onClick={() => {
+                    onReset()
+                  }}
+                >
+                  恢复默认
+                </button>
+              </div>
+            </div>
+          )}
+
+          {section === 'appearance' && (
+            <div class="bewly-setting-group">
+              <div class="bewly-setting-row">
+                <div class="bewly-setting-label">
+                  <strong>外观模式</strong>
+                  <span>跟随 macOS 系统深色/浅色，或手动固定</span>
+                </div>
+                <div class="bewly-segmented">
+                  {([
+                    ['auto', '自动'],
+                    ['light', '浅色'],
+                    ['dark', '深色'],
+                  ] as Array<[ThemeMode, string]>).map(([mode, label]) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      class={settings.theme === mode ? 'active' : ''}
+                      onClick={() => onUpdate({ theme: mode })}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div class="bewly-setting-row">
+                <div class="bewly-setting-label">
+                  <strong>主题强调色</strong>
+                  <span>应用于按钮、高亮标签与交互焦点</span>
+                </div>
+                <div class="bewly-swatches">
+                  {ACCENT_PRESETS.map((item) => (
+                    <button
+                      key={item.value}
+                      type="button"
+                      class={`bewly-swatch ${settings.accentColor === item.value ? 'active' : ''}`}
+                      style={{ backgroundColor: item.value }}
+                      title={item.name}
+                      onClick={() => onUpdate({ accentColor: item.value })}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div class="bewly-setting-row">
+                <div class="bewly-setting-label">
+                  <strong>VisionOS 毛玻璃质感</strong>
+                  <span>开启实时背景模糊；关闭可提升低配设备流畅度</span>
+                </div>
+                <button
+                  type="button"
+                  class={`bewly-switch ${settings.frostedGlass ? 'on' : ''}`}
+                  onClick={() => onUpdate({ frostedGlass: !settings.frostedGlass })}
+                />
+              </div>
+
+              <div class="bewly-setting-row">
+                <div class="bewly-setting-label">
+                  <strong>视频网格列数</strong>
+                  <span>自动适配窗口宽度，或固定 3~5 列</span>
+                </div>
+                <div class="bewly-segmented">
+                  {[
+                    [0, '自动'],
+                    [3, '3列'],
+                    [4, '4列'],
+                    [5, '5列'],
+                  ].map(([cols, label]) => (
+                    <button
+                      key={cols}
+                      type="button"
+                      class={settings.gridColumns === cols ? 'active' : ''}
+                      onClick={() => onUpdate({ gridColumns: cols as number })}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {section === 'wallpaper' && (
+            <div class="bewly-setting-group">
+              <div class="bewly-setting-row">
+                <div class="bewly-setting-label">
+                  <strong>壁纸模式</strong>
+                  <span>选择内置渐变壁纸、自定义图片链接或纯色背景</span>
+                </div>
+                <div class="bewly-segmented">
+                  {([
+                    ['preset', '预设'],
+                    ['custom', '自定义'],
+                    ['none', '纯色'],
+                  ] as Array<[WallpaperMode, string]>).map(([mode, label]) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      class={settings.wallpaperMode === mode ? 'active' : ''}
+                      onClick={() => onUpdate({ wallpaperMode: mode })}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {settings.wallpaperMode === 'preset' && (
+                <div class="bewly-wp-grid">
+                  {WALLPAPER_PRESETS.map((wp) => (
+                    <button
+                      key={wp.id}
+                      type="button"
+                      class={`bewly-wp-card ${settings.wallpaperPresetId === wp.id ? 'active' : ''}`}
+                      style={{ backgroundImage: isDark ? wp.dark : wp.light }}
+                      onClick={() => onUpdate({ wallpaperPresetId: wp.id })}
+                    >
+                      <span>{wp.name}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {settings.wallpaperMode === 'custom' && (
+                <>
+                  <div class="bewly-setting-row">
+                    <div class="bewly-setting-label">
+                      <strong>图片 URL</strong>
+                      <span>支持 HTTPS 图片直链（如 Unsplash / 个人图床）</span>
+                    </div>
+                    <input
+                      type="url"
+                      class="bewly-text-input"
+                      placeholder="https://images.unsplash.com/..."
+                      value={settings.wallpaperCustomUrl}
+                      onInput={(e) => onUpdate({ wallpaperCustomUrl: (e.currentTarget as HTMLInputElement).value })}
+                    />
+                  </div>
+
+                  <div class="bewly-setting-row">
+                    <div class="bewly-setting-label">
+                      <strong>背景模糊强度</strong>
+                      <span>当前：{settings.wallpaperBlur}px</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0"
+                      max="24"
+                      value={settings.wallpaperBlur}
+                      onInput={(e) => onUpdate({ wallpaperBlur: Number((e.currentTarget as HTMLInputElement).value) })}
+                    />
+                  </div>
+
+                  <div class="bewly-setting-row">
+                    <div class="bewly-setting-label">
+                      <strong>背景遮罩浓度</strong>
+                      <span>提升文字对比度（当前：{settings.wallpaperMaskOpacity}%）</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0"
+                      max="80"
+                      value={settings.wallpaperMaskOpacity}
+                      onInput={(e) => onUpdate({ wallpaperMaskOpacity: Number((e.currentTarget as HTMLInputElement).value) })}
+                    />
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {section === 'layout' && (
+            <div class="bewly-setting-group">
+              <div class="bewly-setting-row">
+                <div class="bewly-setting-label">
+                  <strong>显示顶部导航栏</strong>
+                  <span>替换 B站原有顶栏，提供快捷历史、稍后再看与搜索</span>
+                </div>
+                <button
+                  type="button"
+                  class={`bewly-switch ${settings.showTopBar ? 'on' : ''}`}
+                  onClick={() => onUpdate({ showTopBar: !settings.showTopBar })}
+                />
+              </div>
+
+              <div class="bewly-setting-row">
+                <div class="bewly-setting-label">
+                  <strong>显示悬浮 Dock 栏</strong>
+                  <span>macOS 风格侧边/底部快捷入口</span>
+                </div>
+                <button
+                  type="button"
+                  class={`bewly-switch ${settings.showDock ? 'on' : ''}`}
+                  onClick={() => onUpdate({ showDock: !settings.showDock })}
+                />
+              </div>
+
+              <div class="bewly-setting-row">
+                <div class="bewly-setting-label">
+                  <strong>Dock 停靠位置</strong>
+                  <span>选择最顺手的停靠方向</span>
+                </div>
+                <div class="bewly-segmented">
+                  {([
+                    ['left', '左侧'],
+                    ['right', '右侧'],
+                    ['bottom', '底部'],
+                  ] as Array<[DockPosition, string]>).map(([pos, label]) => (
+                    <button
+                      key={pos}
+                      type="button"
+                      class={settings.dockPosition === pos ? 'active' : ''}
+                      onClick={() => onUpdate({ dockPosition: pos })}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div class="bewly-setting-row">
+                <div class="bewly-setting-label">
+                  <strong>自动隐藏 Dock</strong>
+                  <span>平时收起边缘，鼠标悬停时平滑展开</span>
+                </div>
+                <button
+                  type="button"
+                  class={`bewly-switch ${settings.autoHideDock ? 'on' : ''}`}
+                  onClick={() => onUpdate({ autoHideDock: !settings.autoHideDock })}
+                />
+              </div>
+
+              <div class="bewly-setting-row" style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
+                <div class="bewly-setting-label">
+                  <strong>首页显示的分区标签</strong>
+                  <span>至少保留 1 个标签</span>
+                </div>
+                <div class="bewly-chip-row" style={{ padding: 0 }}>
+                  {ALL_TABS.map((tab) => {
+                    const active = settings.visibleHomeTabs.includes(tab.id)
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        class="bewly-chip"
+                        style={
+                          active
+                            ? { background: 'var(--bewly-accent)', color: '#fff', fontWeight: 600 }
+                            : undefined
+                        }
+                        onClick={() => toggleHomeTab(tab.id)}
+                      >
+                        {tab.label}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div style={{ marginTop: 'auto', fontSize: '12px', color: 'var(--bewly-text-3)', display: 'flex', justifyContent: 'space-between' }}>
+            <span>BewlyBewly Safari v1.0.0 · 轻量级 Safari 专属版</span>
+            <span>默认配置已实时同步</span>
+          </div>
+        </section>
+      </div>
+    </div>
+  )
+}
+
+export { DEFAULT_SETTINGS }

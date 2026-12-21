@@ -1,0 +1,66 @@
+name: Build Safari Extension (.app)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-macos:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile || pnpm install
+
+      - name: Build Web Extension bundle
+        run: pnpm build
+
+      - name: Generate Safari Xcode Project
+        run: |
+          xcrun safari-web-extension-converter dist \
+            --project-location safari-xcode \
+            --app-name "BewlyBewly Safari" \
+            --bundle-identifier "com.bewlybewly.safari" \
+            --swift \
+            --macos-only \
+            --force \
+            --no-open
+
+      - name: Build macOS Safari Extension App (Unsigned)
+        run: |
+          xcodebuild \
+            -project "safari-xcode/BewlyBewly Safari/BewlyBewly Safari.xcodeproj" \
+            -scheme "BewlyBewly Safari" \
+            -configuration Release \
+            -derivedDataPath build-derived \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package .app artifact
+        run: |
+          mkdir -p release
+          cp -R "build-derived/Build/Products/Release/BewlyBewly Safari.app" release/
+          cd release
+          zip -r "BewlyBewly-Safari-macOS.zip" "BewlyBewly Safari.app"
+
+      - name: Upload macOS Safari App Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BewlyBewly-Safari-macOS
+          path: release/BewlyBewly-Safari-macOS.zip

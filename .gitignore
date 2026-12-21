@@ -1,0 +1,7 @@
+node_modules/
+dist/
+safari-xcode/
+build-derived/
+release/
+.DS_Store
+*.log

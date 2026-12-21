@@ -1,0 +1,35 @@
+/* Injected into document.head on bilibili.com to cleanly integrate BewlyBewly Safari */
+
+html.bewly-safari-home-active body > *:not(#bewly-safari-root) {
+  display: none !important;
+}
+
+html.bewly-safari-home-active,
+html.bewly-safari-home-active body {
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow-x: hidden !important;
+  background: #f5f7fa !important;
+}
+
+html.bewly-safari-home-active.bewly-safari-dark,
+html.bewly-safari-home-active.bewly-safari-dark body {
+  background: #0e1117 !important;
+}
+
+/* Hide Bilibili's original top header when Bewly TopBar is active on subpages */
+html.bewly-safari-topbar-active .bili-header__bar,
+html.bewly-safari-topbar-active #biliMainHeader .bili-header__bar {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Clean dark mode adaptation for Bilibili subpages */
+html.bewly-safari-dark:not(.bewly-safari-home-active) {
+  color-scheme: dark;
+}
+
+html.bewly-safari-dark:not(.bewly-safari-home-active) body {
+  background-color: #0e1117 !important;
+  color: #e6edf3 !important;
+}
