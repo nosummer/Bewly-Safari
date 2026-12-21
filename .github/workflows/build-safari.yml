@@ -52,6 +52,8 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             build
           APP="build-derived/Build/Products/Release/BewlyBewly Safari.app"
+          cp safari/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+          cp extension/icons/icon-512.png "$APP/Contents/Resources/Icon.png"
           codesign --force --sign - --entitlements safari/entitlements.plist "$APP/Contents/PlugIns/BewlyBewly Safari Extension.appex"
           codesign --force --sign - --entitlements safari/entitlements.plist "$APP"
 

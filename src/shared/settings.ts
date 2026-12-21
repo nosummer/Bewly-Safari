@@ -62,7 +62,9 @@ export const DEFAULT_SETTINGS: BewlySettings = {
   gridColumns: 0,
 
   showTopBar: true,
+  autoHideTopBar: false,
   topBarSearchAlwaysVisible: true,
+  momentsPopoverFilters: ['video-post', 'dynamic-video'],
 
   showDock: true,
   dockPosition: 'left',

@@ -145,11 +145,10 @@ export function HomeView({ settings, isDark, user, onNotify }: HomeViewProps) {
   }
 
   const maskAlpha = settings.wallpaperMode === 'custom' ? settings.wallpaperMaskOpacity / 100 : 0
-  const dockClass = !settings.showDock ? 'dock-none' : `dock-${settings.dockPosition}`
   const gridColClass = settings.gridColumns >= 3 && settings.gridColumns <= 5 ? `cols-${settings.gridColumns}` : ''
 
   return (
-    <main class={`bewly-home-root ${dockClass}`}>
+    <main class="bewly-home-root">
       <div class="bewly-wallpaper-layer" style={wallpaperStyle} />
       {maskAlpha > 0 && (
         <div

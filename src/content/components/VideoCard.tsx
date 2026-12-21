@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks'
 import { formatCount, formatDuration, formatRelativeTime, toggleWatchLater } from '../../shared/bilibili-api'
 import type { VideoItem } from '../../shared/types'
-import { IconBookmark, IconPlay } from './Icons'
+import { IconPlay, IconWatchLater } from './Icons'
 
 interface VideoCardProps {
   video: VideoItem
@@ -57,7 +57,7 @@ export function VideoCard({ video, openInNewTab, onNotify }: VideoCardProps) {
           title={saved ? '移出稍后再看' : '稍后再看'}
           onClick={handleToggleWatchLater}
         >
-          <IconBookmark size={15} filled={saved} />
+          <IconWatchLater size={16} filled={saved} />
         </button>
       </a>
 

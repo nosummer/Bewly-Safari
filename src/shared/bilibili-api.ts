@@ -1,6 +1,16 @@
 import { sendRuntimeMessage } from './browser'
 import { getCachedWbiKeys, setWbiKeysFromNav, signWbiParams } from './wbi'
-import type { HistoryItem, HotSearchItem, SearchSuggestion, UserInfo, VideoItem } from './types'
+import type {
+  FavoriteItem,
+  HistoryItem,
+  HotSearchItem,
+  MomentItem,
+  MomentsFilterType,
+  SearchSuggestion,
+  UnreadMessages,
+  UserInfo,
+  VideoItem,
+} from './types'
 
 interface BiliResponse<T = unknown> {
   code: number
@@ -394,6 +404,207 @@ export async function getHotSearches(): Promise<HotSearchItem[]> {
     }))
   } catch {
     return []
+  }
+}
+
+export async function getMomentsPopoverItems(
+  tab: 'video' | 'live' | 'article',
+  filters: MomentsFilterType[],
+): Promise<MomentItem[]> {
+  if (tab === 'live') {
+    try {
+      const res = await fetchJson<BiliResponse<{
+        live_users?: {
+          items?: Array<{
+            mid: number
+            uname: string
+            face: string
+            title: string
+            room_id: number
+            jump_url?: string
+          }>
+        }
+      }>>('https://api.bilibili.com/x/polymer/web-dynamic/v1/portal')
+      return (res.data?.live_users?.items ?? []).slice(0, 15).map((u) => ({
+        id: `live-${u.room_id}`,
+        type: 'live',
+        author: u.uname,
+        authorFace: normalizeUrl(u.face),
+        title: u.title || `${u.uname} 正在直播`,
+        pubTimeText: '直播中',
+        url: u.jump_url ? normalizeUrl(u.jump_url) : `https://live.bilibili.com/${u.room_id}`,
+      }))
+    } catch {
+      return []
+    }
+  }
+
+  const onlyVideoPost =
+    tab === 'video' &&
+    filters.length === 1 &&
+    filters[0] === 'video-post'
+
+  const queryType = tab === 'article' ? 'article' : onlyVideoPost ? 'video' : 'all'
+  const res = await fetchJson<BiliResponse<{
+    items?: Array<{
+      id_str: string
+      type: string
+      modules?: {
+        module_author?: { name: string; face: string; pub_time?: string; pub_ts?: number }
+        module_dynamic?: {
+          desc?: { text?: string }
+          major?: {
+            type?: string
+            archive?: { bvid: string; title: string; cover: string; jump_url?: string }
+            article?: { id: number; title: string; covers?: string[]; jump_url?: string }
+            opus?: { title?: string; summary?: { text?: string }; pics?: Array<{ url: string }>; jump_url?: string }
+            draw?: { items?: Array<{ src: string }> }
+          }
+        }
+      }
+      orig?: {
+        type?: string
+        modules?: {
+          module_dynamic?: {
+            major?: {
+              archive?: { bvid: string; title: string; cover: string; jump_url?: string }
+            }
+          }
+        }
+      }
+    }>
+  }>>(`https://api.bilibili.com/x/polymer/web-dynamic/v1/feed/all?type=${queryType}&features=itemOpusStyle`)
+
+  const result: MomentItem[] = []
+  for (const item of res.data?.items ?? []) {
+    const author = item.modules?.module_author
+    const dyn = item.modules?.module_dynamic
+    const major = dyn?.major
+    const origArchive = item.orig?.modules?.module_dynamic?.major?.archive
+
+    if (tab === 'article') {
+      const art = major?.article
+      const opus = major?.opus
+      const title = art?.title || opus?.title || opus?.summary?.text || dyn?.desc?.text || '专栏文章'
+      const cover = art?.covers?.[0] || opus?.pics?.[0]?.url
+      const url = art?.jump_url
+        ? normalizeUrl(art.jump_url)
+        : opus?.jump_url
+          ? normalizeUrl(opus.jump_url)
+          : `https://t.bilibili.com/${item.id_str}`
+      result.push({
+        id: item.id_str,
+        type: 'article',
+        author: author?.name ?? 'UP主',
+        authorFace: normalizeUrl(author?.face),
+        title,
+        cover: normalizeUrl(cover),
+        pubTimeText: author?.pub_time || formatRelativeTime(author?.pub_ts),
+        url,
+      })
+      continue
+    }
+
+    // Classify video tab items according to user's filter rules
+    let kind: 'video-post' | 'dynamic-video' | 'dynamic' = 'dynamic'
+    if (item.type === 'DYNAMIC_TYPE_AV') {
+      kind = 'video-post'
+    } else if (
+      (item.type === 'DYNAMIC_TYPE_FORWARD' && item.orig?.type === 'DYNAMIC_TYPE_AV') ||
+      Boolean(major?.archive) ||
+      Boolean(origArchive)
+    ) {
+      kind = 'dynamic-video'
+    }
+
+    const allowAll = filters.includes('all')
+    const allow =
+      allowAll ||
+      (kind === 'video-post' && filters.includes('video-post')) ||
+      (kind === 'dynamic-video' && (filters.includes('dynamic-video') || filters.includes('dynamic'))) ||
+      (kind === 'dynamic' && filters.includes('dynamic'))
+
+    if (!allow) continue
+
+    const archive = major?.archive || origArchive
+    const title =
+      archive?.title ||
+      major?.opus?.title ||
+      dyn?.desc?.text ||
+      major?.opus?.summary?.text ||
+      '发布了新动态'
+    const cover =
+      archive?.cover ||
+      major?.opus?.pics?.[0]?.url ||
+      major?.draw?.items?.[0]?.src
+    const url = archive?.bvid
+      ? `https://www.bilibili.com/video/${archive.bvid}`
+      : `https://t.bilibili.com/${item.id_str}`
+
+    result.push({
+      id: item.id_str,
+      type: kind,
+      author: author?.name ?? 'UP主',
+      authorFace: normalizeUrl(author?.face),
+      title,
+      cover: normalizeUrl(cover),
+      pubTimeText: author?.pub_time || formatRelativeTime(author?.pub_ts),
+      url,
+    })
+  }
+
+  return result.slice(0, 20)
+}
+
+export async function getFavoritesList(mid: number): Promise<FavoriteItem[]> {
+  if (!mid) return []
+  try {
+    const folders = await fetchJson<BiliResponse<{
+      list?: Array<{ id: number; title: string }>
+    }>>(`https://api.bilibili.com/x/v3/fav/folder/created/list-all?up_mid=${mid}`)
+    const defaultFolder = folders.data?.list?.[0]
+    if (!defaultFolder?.id) return []
+
+    const res = await fetchJson<BiliResponse<{
+      medias?: Array<{
+        id: number
+        bvid: string
+        title: string
+        cover: string
+        upper?: { name: string }
+      }>
+    }>>(`https://api.bilibili.com/x/v3/fav/resource/list?media_id=${defaultFolder.id}&pn=1&ps=15&platform=web`)
+
+    return (res.data?.medias ?? [])
+      .filter((m) => m.bvid)
+      .map((m) => ({
+        id: m.id,
+        bvid: m.bvid,
+        title: m.title,
+        cover: normalizeUrl(m.cover),
+        author: m.upper?.name ?? 'UP主',
+        url: `https://www.bilibili.com/video/${m.bvid}`,
+      }))
+  } catch {
+    return []
+  }
+}
+
+export async function getUnreadMessages(): Promise<UnreadMessages> {
+  try {
+    const res = await fetchJson<BiliResponse<{
+      at?: number
+      like?: number
+      reply?: number
+      sys_msg?: number
+    }>>('https://api.bilibili.com/x/msgfeed/unread')
+    const reply = res.data?.reply ?? 0
+    const at = res.data?.at ?? 0
+    const like = res.data?.like ?? 0
+    const sysMsg = res.data?.sys_msg ?? 0
+    return { reply, at, like, sysMsg, total: reply + at + like + sysMsg }
+  } catch {
+    return { reply: 0, at: 0, like: 0, sysMsg: 0, total: 0 }
   }
 }
 

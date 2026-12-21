@@ -117,7 +117,6 @@ export function App({ hostElement, isHomePage }: AppProps) {
           settings={settings}
           user={user}
           isHome={homeActive}
-          onOpenSettings={() => setSettingsOpen(true)}
         />
       )}
 

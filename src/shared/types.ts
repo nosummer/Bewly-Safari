@@ -2,6 +2,7 @@ export type ThemeMode = 'auto' | 'light' | 'dark'
 export type DockPosition = 'left' | 'right' | 'bottom'
 export type HomeTabId = 'for-you' | 'following' | 'trending' | 'ranking' | 'watch-later'
 export type WallpaperMode = 'preset' | 'custom' | 'none'
+export type MomentsFilterType = 'all' | 'dynamic' | 'dynamic-video' | 'video-post'
 
 export interface BewlySettings {
   enabled: boolean
@@ -14,7 +15,9 @@ export interface BewlySettings {
 
   // TopBar
   showTopBar: boolean
+  autoHideTopBar: boolean
   topBarSearchAlwaysVisible: boolean
+  momentsPopoverFilters: MomentsFilterType[]
 
   // Dock
   showDock: boolean
@@ -76,6 +79,34 @@ export interface HistoryItem {
   duration: number
   viewAt: number
   url: string
+}
+
+export interface MomentItem {
+  id: string
+  type: 'video-post' | 'dynamic-video' | 'dynamic' | 'article' | 'live'
+  author: string
+  authorFace: string
+  title: string
+  cover?: string
+  pubTimeText: string
+  url: string
+}
+
+export interface FavoriteItem {
+  id: number
+  bvid: string
+  title: string
+  cover: string
+  author: string
+  url: string
+}
+
+export interface UnreadMessages {
+  reply: number
+  at: number
+  like: number
+  sysMsg: number
+  total: number
 }
 
 export interface SearchSuggestion {

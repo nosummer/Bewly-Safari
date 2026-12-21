@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks'
 import { ACCENT_PRESETS, DEFAULT_SETTINGS, WALLPAPER_PRESETS } from '../../shared/settings'
-import type { BewlySettings, DockPosition, HomeTabId, ThemeMode, WallpaperMode } from '../../shared/types'
+import type { BewlySettings, DockPosition, HomeTabId, MomentsFilterType, ThemeMode, WallpaperMode } from '../../shared/types'
 import { IconClose, IconImage, IconLayout, IconPalette, IconSettings, IconSparkles } from './Icons'
 
 interface SettingsModalProps {
@@ -20,6 +20,22 @@ const ALL_TABS: Array<{ id: HomeTabId; label: string }> = [
   { id: 'ranking', label: '全站排行' },
   { id: 'watch-later', label: '稍后再看' },
 ]
+
+const MOMENTS_FILTER_OPTIONS: Array<{ id: MomentsFilterType; label: string }> = [
+  { id: 'all', label: '全部' },
+  { id: 'dynamic', label: '动态' },
+  { id: 'dynamic-video', label: '动态视频' },
+  { id: 'video-post', label: '视频投稿' },
+]
+
+function isMomentsFilterDisabled(id: MomentsFilterType, selected: MomentsFilterType[]): boolean {
+  if (selected.includes(id)) return false
+  if (selected.includes('all')) return id !== 'all'
+  if (id === 'all' && selected.length > 0) return true
+  if (id === 'dynamic-video' && selected.includes('dynamic')) return true
+  if (id === 'dynamic' && selected.includes('dynamic-video')) return true
+  return false
+}
 
 export function SettingsModal({ settings, isDark, onUpdate, onReset, onClose }: SettingsModalProps) {
   const [section, setSection] = useState<SectionId>('general')
@@ -326,13 +342,63 @@ export function SettingsModal({ settings, isDark, onUpdate, onReset, onClose }: 
               <div class="bewly-setting-row">
                 <div class="bewly-setting-label">
                   <strong>显示顶部导航栏</strong>
-                  <span>替换 B站原有顶栏，提供快捷历史、稍后再看与搜索</span>
+                  <span>替换 B站原有顶栏，提供快捷动态、收藏、历史、稍后再看与搜索</span>
                 </div>
                 <button
                   type="button"
                   class={`bewly-switch ${settings.showTopBar ? 'on' : ''}`}
                   onClick={() => onUpdate({ showTopBar: !settings.showTopBar })}
                 />
+              </div>
+
+              <div class="bewly-setting-row">
+                <div class="bewly-setting-label">
+                  <strong>自动隐藏顶栏</strong>
+                  <span>向下滚动时平滑收起顶栏，向上滚动或鼠标移至顶部边缘时显示</span>
+                </div>
+                <button
+                  type="button"
+                  class={`bewly-switch ${settings.autoHideTopBar ? 'on' : ''}`}
+                  onClick={() => onUpdate({ autoHideTopBar: !settings.autoHideTopBar })}
+                />
+              </div>
+
+              <div class="bewly-setting-row" style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
+                <div class="bewly-setting-label">
+                  <strong>首页动态弹窗显示内容</strong>
+                  <span>默认显示「视频投稿」+「动态视频」；存在包含关系时冲突项不可同时勾选</span>
+                </div>
+                <div class="bewly-chip-row" style={{ padding: 0 }}>
+                  {MOMENTS_FILTER_OPTIONS.map((opt) => {
+                    const active = settings.momentsPopoverFilters.includes(opt.id)
+                    const disabled = isMomentsFilterDisabled(opt.id, settings.momentsPopoverFilters)
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        class="bewly-chip"
+                        disabled={disabled}
+                        style={
+                          active
+                            ? { background: 'var(--bewly-accent)', color: '#fff', fontWeight: 600 }
+                            : undefined
+                        }
+                        onClick={() => {
+                          if (disabled) return
+                          const curr = settings.momentsPopoverFilters
+                          if (active) {
+                            if (curr.length <= 1) return
+                            onUpdate({ momentsPopoverFilters: curr.filter((x) => x !== opt.id) })
+                          } else {
+                            onUpdate({ momentsPopoverFilters: [...curr, opt.id] })
+                          }
+                        }}
+                      >
+                        {opt.label}
+                      </button>
+                    )
+                  })}
+                </div>
               </div>
 
               <div class="bewly-setting-row">
