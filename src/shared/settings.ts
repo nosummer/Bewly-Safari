@@ -63,7 +63,7 @@ export const DEFAULT_SETTINGS: BewlySettings = {
   cardLayout: 'grid',
   tabCardLayouts: {},
 
-  enableVideoPreview: true,
+  enableVideoPreview: false,
   enableShortcuts: true,
   adaptSubpages: true,
 

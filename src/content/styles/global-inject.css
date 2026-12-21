@@ -55,10 +55,22 @@ html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) .search-layout {
   color: #f2f4f8 !important;
 }
 
-html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) .bpx-player-container {
+/* Full 4-corner rounded video player container (including bottom danmaku sending bar) */
+html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) #bilibili-player,
+html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) #bilibili-player .bpx-player-container,
+html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) #bilibili-player .bpx-player-primary-area {
   border-radius: 14px !important;
   overflow: hidden !important;
+}
+
+html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) #bilibili-player {
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45) !important;
+}
+
+html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) .bpx-player-sending-area {
+  border-bottom-left-radius: 14px !important;
+  border-bottom-right-radius: 14px !important;
+  overflow: hidden !important;
 }
 
 html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) .video-info-container .video-title,

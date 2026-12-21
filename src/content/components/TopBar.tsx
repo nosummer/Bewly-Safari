@@ -31,8 +31,6 @@ interface TopBarProps {
   settings: BewlySettings
   user: UserInfo
   isHome: boolean
-  isHomePage: boolean
-  onToggleBewlyHome: (useBewly: boolean) => void
   onHiddenChange?: (hidden: boolean) => void
 }
 
@@ -109,7 +107,7 @@ const CHANNEL_COLUMNS: ChannelEntry[][] = [
 
 const EMPTY_UNREAD: UnreadMessages = { reply: 0, at: 0, like: 0, sysMsg: 0, total: 0 }
 
-export function TopBar({ settings, user, isHome, isHomePage, onToggleBewlyHome, onHiddenChange }: TopBarProps) {
+export function TopBar({ settings, user, isHome, onHiddenChange }: TopBarProps) {
   const [scrolled, setScrolled] = useState(false)
   const [hidden, setHidden] = useState(false)
   const [popover, setPopover] = useState<PopoverType>(null)
@@ -330,38 +328,18 @@ export function TopBar({ settings, user, isHome, isHomePage, onToggleBewlyHome, 
         class={`bewly-topbar ${scrolled || !isHome ? 'scrolled' : ''} ${hidden ? 'is-hidden' : ''}`}
         onMouseEnter={cancelClose}
       >
-      {/* 左上角官方 Bilibili 小电视图标 + Bewly Safari / BiliBili 一键切换 + 悬停 4 列入口弹窗 */}
+      {/* 左上角官方 Bilibili 小电视图标 + 软件名 + 悬停 4 列入口弹窗 */}
       <div class="bewly-brand-slot" onMouseEnter={() => openHoverPopover('channels')} onMouseLeave={scheduleClose}>
         <a
-          class={`bewly-bili-logo-btn ${popover === 'channels' ? 'active' : ''}`}
+          class={`bewly-bili-brand-wrap ${popover === 'channels' ? 'active' : ''}`}
           href="https://www.bilibili.com/"
           aria-label="返回 Bilibili 首页"
         >
-          <IconBilibiliLogo size={25} />
+          <span class={`bewly-bili-logo-btn ${popover === 'channels' ? 'active' : ''}`}>
+            <IconBilibiliLogo size={25} />
+          </span>
+          <span class="bewly-brand-name">Bewly Safari</span>
         </a>
-
-        {isHomePage ? (
-          <div class="bewly-mode-switcher liquid-glass" role="group" aria-label="切换首页模式">
-            <button
-              type="button"
-              class={settings.useBewlyHome ? 'active' : ''}
-              onClick={() => onToggleBewlyHome(true)}
-            >
-              Bewly Safari
-            </button>
-            <button
-              type="button"
-              class={!settings.useBewlyHome ? 'active' : ''}
-              onClick={() => onToggleBewlyHome(false)}
-            >
-              BiliBili
-            </button>
-          </div>
-        ) : (
-          <a class="bewly-brand-name" href="https://www.bilibili.com/" style={{ marginLeft: '8px' }}>
-            Bewly Safari
-          </a>
-        )}
 
         {popover === 'channels' && (
           <div class="bewly-channels-popover liquid-glass-strong" onMouseEnter={cancelClose} onWheel={trapPopoverWheel}>

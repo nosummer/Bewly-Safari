@@ -727,10 +727,39 @@ export async function getLiveVideos(page = 1): Promise<VideoItem[]> {
     })
   }
 
-  // Page 1: Try recommended live rooms first (works for both logged-in & guest users)
+  // Page 1: Followed live streamers + Live Index (all categories, ~60+ rooms) + MoreRecList
   if (page === 1) {
-    try {
-      const rec = await fetchJson<BiliResponse<{
+    const [followingRes, indexRes, recRes] = await Promise.allSettled([
+      fetchJson<BiliResponse<{
+        list?: Array<{
+          roomid: number
+          uid: number
+          title: string
+          uname: string
+          face: string
+          room_cover?: string
+          live_status?: number
+          area_name_v2?: string
+          text_small?: string
+        }>
+      }>>('https://api.live.bilibili.com/xlive/web-ucenter/user/following?page=1&page_size=29'),
+      fetchJson<BiliResponse<{
+        room_list?: Array<{
+          module_info?: { title?: string }
+          list?: Array<{
+            roomid: number
+            uid: number
+            title: string
+            uname: string
+            face: string
+            cover?: string
+            system_cover?: string
+            online: number
+            area_v2_name?: string
+          }>
+        }>
+      }>>('https://api.live.bilibili.com/xlive/web-interface/v1/index/getList?platform=web'),
+      fetchJson<BiliResponse<{
         recommend_room_list?: Array<{
           roomid: number
           uid: number
@@ -742,9 +771,29 @@ export async function getLiveVideos(page = 1): Promise<VideoItem[]> {
           online: number
           area_v2_name?: string
         }>
-      }>>('https://api.live.bilibili.com/xlive/web-interface/v1/webMain/getMoreRecList?platform=web')
+      }>>('https://api.live.bilibili.com/xlive/web-interface/v1/webMain/getMoreRecList?platform=web'),
+    ])
 
-      for (const r of rec.data?.recommend_room_list ?? []) {
+    // 1. Followed streamers who are currently live
+    if (followingRes.status === 'fulfilled') {
+      for (const r of followingRes.value.data?.list ?? []) {
+        if (r.live_status !== 1) continue
+        pushRoom({
+          roomid: r.roomid,
+          uid: r.uid,
+          title: r.title,
+          uname: r.uname,
+          face: r.face,
+          cover: r.room_cover || r.face,
+          online: parseInt(r.text_small ?? '0', 10) || 0,
+          areaName: r.area_name_v2 ? `关注 · ${r.area_name_v2}` : '正在关注',
+        })
+      }
+    }
+
+    // 2. Recommended live rooms
+    if (recRes.status === 'fulfilled') {
+      for (const r of recRes.value.data?.recommend_room_list ?? []) {
         pushRoom({
           roomid: r.roomid,
           uid: r.uid,
@@ -756,57 +805,70 @@ export async function getLiveVideos(page = 1): Promise<VideoItem[]> {
           areaName: r.area_v2_name,
         })
       }
-    } catch {
-      // fallback below
+    }
+
+    // 3. All major category modules from live homepage index
+    if (indexRes.status === 'fulfilled') {
+      for (const mod of indexRes.value.data?.room_list ?? []) {
+        for (const r of mod.list ?? []) {
+          pushRoom({
+            roomid: r.roomid,
+            uid: r.uid,
+            title: r.title,
+            uname: r.uname,
+            face: r.face,
+            cover: r.cover || r.system_cover,
+            online: r.online,
+            areaName: r.area_v2_name || mod.module_info?.title,
+          })
+        }
+      }
     }
   }
 
-  // Paginated hot live rooms across all areas + top parent areas to ensure rich feed
-  const fetchArea = async (parentAreaId: number, pageSize: number) => {
-    try {
-      const res = await fetchJson<BiliResponse<{
-        list?: Array<{
-          roomid: number
-          uid: number
-          title: string
-          uname: string
-          face: string
-          cover?: string
-          user_cover?: string
-          system_cover?: string
-          online: number
-          area_name?: string
-        }>
-      }>>(
-        `https://api.live.bilibili.com/xlive/web-interface/v1/second/getListByArea?platform=web&sort=online&page_size=${pageSize}&page=${page}&parent_area_id=${parentAreaId}&area_id=0`,
-      )
-      return res.data?.list ?? []
-    } catch {
-      return []
+  // WBI-signed getListByArea for pagination (page 1 supplement & pages 2+)
+  try {
+    const keys = await ensureWbiKeys()
+    const baseParams: Record<string, string | number> = {
+      platform: 'web',
+      parent_area_id: 0,
+      area_id: 0,
+      sort_type: 'online',
+      page,
     }
-  }
+    const qs = keys
+      ? signWbiParams(baseParams, keys.imgKey, keys.subKey)
+      : new URLSearchParams(Object.entries(baseParams).map(([k, v]) => [k, String(v)])).toString()
 
-  const [allRooms, ...areaLists] = await Promise.all([
-    fetchArea(0, 30),
-    fetchArea(2, 10), // 网游
-    fetchArea(3, 10), // 手游
-    fetchArea(1, 10), // 娱乐
-    fetchArea(9, 10), // 虚拟主播
-    fetchArea(6, 10), // 单机游戏
-  ])
+    const areaRes = await fetchJson<BiliResponse<{
+      list?: Array<{
+        roomid: number
+        uid: number
+        title: string
+        uname: string
+        face: string
+        cover?: string
+        user_cover?: string
+        system_cover?: string
+        online: number
+        area_name?: string
+      }>
+    }>>(`https://api.live.bilibili.com/xlive/web-interface/v1/second/getListByArea?${qs}`)
 
-  const combined = [...allRooms, ...areaLists.flat()].sort((a, b) => (b.online ?? 0) - (a.online ?? 0))
-  for (const r of combined) {
-    pushRoom({
-      roomid: r.roomid,
-      uid: r.uid,
-      title: r.title,
-      uname: r.uname,
-      face: r.face,
-      cover: r.cover || r.user_cover || r.system_cover,
-      online: r.online,
-      areaName: r.area_name,
-    })
+    for (const r of areaRes.data?.list ?? []) {
+      pushRoom({
+        roomid: r.roomid,
+        uid: r.uid,
+        title: r.title,
+        uname: r.uname,
+        face: r.face,
+        cover: r.cover || r.user_cover || r.system_cover,
+        online: r.online,
+        areaName: r.area_name,
+      })
+    }
+  } catch {
+    // ignore if area endpoint fails
   }
 
   return results

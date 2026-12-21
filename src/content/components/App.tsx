@@ -212,11 +212,6 @@ export function App({ hostElement, isHomePage }: AppProps) {
           settings={settings}
           user={user}
           isHome={homeActive}
-          isHomePage={isHomePage}
-          onToggleBewlyHome={(useBewlyHome) => {
-            updateSettings({ useBewlyHome })
-            if (useBewlyHome) setActiveView('home')
-          }}
           onHiddenChange={setTopBarHidden}
         />
       )}
