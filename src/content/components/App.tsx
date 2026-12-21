@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'preact/hooks'
 import { getUserInfo } from '../../shared/bilibili-api'
 import { extApi } from '../../shared/browser'
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, subscribeSettings } from '../../shared/settings'
-import type { BewlySettings, UserInfo } from '../../shared/types'
+import type { ActivePageView, BewlySettings, UserInfo } from '../../shared/types'
+import { BuiltInView } from './BuiltInView'
 import { Dock } from './Dock'
 import { HomeView } from './HomeView'
 import { SettingsModal } from './SettingsModal'
@@ -23,6 +24,9 @@ const EMPTY_USER: UserInfo = {
   vipStatus: 0,
 }
 
+const CUSTOM_CSS_DOC_ID = 'bewly-safari-custom-css-doc'
+const CUSTOM_CSS_SHADOW_ID = 'bewly-safari-custom-css-shadow'
+
 export function App({ hostElement, isHomePage }: AppProps) {
   const [settings, setSettings] = useState<BewlySettings>(DEFAULT_SETTINGS)
   const [ready, setReady] = useState(false)
@@ -32,13 +36,13 @@ export function App({ hostElement, isHomePage }: AppProps) {
   const [user, setUser] = useState<UserInfo>(EMPTY_USER)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [topBarHidden, setTopBarHidden] = useState(false)
+  const [activeView, setActiveView] = useState<ActivePageView>('home')
   const [refreshSignal, setRefreshSignal] = useState(0)
   const [toast, setToast] = useState('')
 
   const isDark = settings.theme === 'dark' || (settings.theme === 'auto' && systemDark)
   const homeActive = settings.enabled && isHomePage && settings.useBewlyHome
 
-  // Load settings & subscribe to cross-tab / popup changes
   useEffect(() => {
     loadSettings().then((loaded) => {
       setSettings(loaded)
@@ -47,7 +51,6 @@ export function App({ hostElement, isHomePage }: AppProps) {
     return subscribeSettings((next) => setSettings(next))
   }, [])
 
-  // System color scheme listener
   useEffect(() => {
     if (!window.matchMedia) return
     const mq = window.matchMedia('(prefers-color-scheme: dark)')
@@ -56,7 +59,6 @@ export function App({ hostElement, isHomePage }: AppProps) {
     return () => mq.removeEventListener('change', onChange)
   }, [])
 
-  // Listen for "OPEN_SETTINGS" message from Safari toolbar popup
   useEffect(() => {
     if (!extApi?.runtime?.onMessage) return
     const listener = (msg: { type?: string }) => {
@@ -68,26 +70,102 @@ export function App({ hostElement, isHomePage }: AppProps) {
     return () => extApi?.runtime?.onMessage?.removeListener(listener)
   }, [])
 
-  // Fetch Bilibili user info once
   useEffect(() => {
     getUserInfo().then(setUser)
   }, [])
 
-  // Sync theme, accent, frostedGlass, and document classes
+  // Sync theme, accent, frostedGlass, typography, subpage dark mode, and Custom CSS
   useEffect(() => {
     hostElement.setAttribute('data-theme', isDark ? 'dark' : 'light')
     hostElement.setAttribute('data-glass', settings.frostedGlass ? 'true' : 'false')
+    hostElement.setAttribute('data-title-bold', settings.removeTitleBold ? 'false' : 'true')
     hostElement.style.setProperty('--bewly-accent', settings.accentColor)
     hostElement.style.setProperty(
       '--bewly-accent-soft',
       `color-mix(in srgb, ${settings.accentColor} 15%, transparent)`,
     )
+    if (settings.fontFamily.trim()) {
+      hostElement.style.setProperty('--bewly-font', settings.fontFamily.trim())
+    } else {
+      hostElement.style.removeProperty('--bewly-font')
+    }
 
     const rootEl = document.documentElement
     rootEl.classList.toggle('bewly-safari-dark', settings.enabled && isDark)
+    rootEl.classList.toggle('bewly-safari-subpage-dark', settings.enabled && isDark && settings.adaptSubpages)
     rootEl.classList.toggle('bewly-safari-home-active', homeActive)
     rootEl.classList.toggle('bewly-safari-topbar-active', settings.enabled && settings.showTopBar)
+
+    // Inject Custom CSS into both document and Shadow DOM
+    const cssText = settings.enabled ? settings.customCss || '' : ''
+    let docStyle = document.getElementById(CUSTOM_CSS_DOC_ID) as HTMLStyleElement | null
+    if (cssText.trim()) {
+      if (!docStyle) {
+        docStyle = document.createElement('style')
+        docStyle.id = CUSTOM_CSS_DOC_ID
+        ;(document.head || document.documentElement).appendChild(docStyle)
+      }
+      docStyle.textContent = cssText
+    } else if (docStyle) {
+      docStyle.remove()
+    }
+
+    const shadow = hostElement.shadowRoot
+    if (shadow) {
+      let shadowStyle = shadow.getElementById(CUSTOM_CSS_SHADOW_ID) as HTMLStyleElement | null
+      if (cssText.trim()) {
+        if (!shadowStyle) {
+          shadowStyle = document.createElement('style')
+          shadowStyle.id = CUSTOM_CSS_SHADOW_ID
+          shadow.appendChild(shadowStyle)
+        }
+        shadowStyle.textContent = cssText
+      } else if (shadowStyle) {
+        shadowStyle.remove()
+      }
+    }
   }, [hostElement, homeActive, isDark, settings])
+
+  // Global keyboard shortcuts: `/` or `⌘K` focus search, `R` refresh feed, `Esc` close modal / back home
+  useEffect(() => {
+    if (!settings.enabled || !settings.enableShortcuts) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = (e.composedPath()[0] as HTMLElement | undefined) ?? (e.target as HTMLElement | null)
+      const isTyping =
+        target &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+
+      if (e.key === 'Escape') {
+        if (settingsOpen) {
+          setSettingsOpen(false)
+        } else if (activeView !== 'home') {
+          setActiveView('home')
+        }
+        return
+      }
+
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        const input = hostElement.shadowRoot?.querySelector('input[data-bewly-search="true"]') as HTMLInputElement | null
+        input?.focus()
+        input?.select()
+        return
+      }
+
+      if (isTyping || e.metaKey || e.ctrlKey || e.altKey) return
+
+      if (e.key === '/') {
+        e.preventDefault()
+        const input = hostElement.shadowRoot?.querySelector('input[data-bewly-search="true"]') as HTMLInputElement | null
+        input?.focus()
+      } else if (e.key.toLowerCase() === 'r' && homeActive && activeView === 'home' && !settingsOpen) {
+        e.preventDefault()
+        setRefreshSignal((n) => n + 1)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [activeView, homeActive, hostElement, settings.enableShortcuts, settings.enabled, settingsOpen])
 
   const updateSettings = useCallback((patch: Partial<BewlySettings>) => {
     setSettings((prev) => {
@@ -110,6 +188,21 @@ export function App({ hostElement, isHomePage }: AppProps) {
     notify(nextTheme === 'dark' ? '已切换为深色模式' : '已切换为浅色模式')
   }
 
+  const handleBlockAuthor = useCallback(
+    (author: string) => {
+      const clean = author.trim()
+      if (!clean) return
+      setSettings((prev) => {
+        if (prev.blockedAuthors.includes(clean)) return prev
+        const next = { ...prev, blockedAuthors: [...prev.blockedAuthors, clean] }
+        saveSettings(next)
+        return next
+      })
+      notify(`已屏蔽 UP 主：${clean}`)
+    },
+    [notify],
+  )
+
   if (!ready || !settings.enabled) return null
 
   return (
@@ -119,6 +212,11 @@ export function App({ hostElement, isHomePage }: AppProps) {
           settings={settings}
           user={user}
           isHome={homeActive}
+          isHomePage={isHomePage}
+          onToggleBewlyHome={(useBewlyHome) => {
+            updateSettings({ useBewlyHome })
+            if (useBewlyHome) setActiveView('home')
+          }}
           onHiddenChange={setTopBarHidden}
         />
       )}
@@ -127,13 +225,15 @@ export function App({ hostElement, isHomePage }: AppProps) {
         settings={settings}
         isDark={isDark}
         isHome={homeActive}
+        activeView={activeView}
         user={user}
+        onSelectView={setActiveView}
         onToggleTheme={handleToggleTheme}
         onOpenSettings={() => setSettingsOpen(true)}
         onRefreshHome={() => setRefreshSignal((n) => n + 1)}
       />
 
-      {homeActive && (
+      {homeActive && activeView === 'home' && (
         <HomeView
           settings={settings}
           isDark={isDark}
@@ -145,7 +245,20 @@ export function App({ hostElement, isHomePage }: AppProps) {
               tabCardLayouts: { ...(settings.tabCardLayouts ?? {}), [tabId]: cardLayout },
             })
           }
+          onBlockAuthor={handleBlockAuthor}
           onNotify={notify}
+        />
+      )}
+
+      {homeActive && activeView !== 'home' && (
+        <BuiltInView
+          view={activeView}
+          settings={settings}
+          isDark={isDark}
+          user={user}
+          onBackHome={() => setActiveView('home')}
+          onNotify={notify}
+          onBlockAuthor={handleBlockAuthor}
         />
       )}
 

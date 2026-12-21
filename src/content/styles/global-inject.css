@@ -8,7 +8,6 @@ html.bewly-safari-home-active,
 html.bewly-safari-home-active body {
   margin: 0 !important;
   padding: 0 !important;
-  /* Use clip instead of hidden so position: sticky works natively in Safari */
   overflow-x: clip !important;
   background: #f4f6fa !important;
 }
@@ -31,12 +30,59 @@ html.bewly-safari-topbar-active #biliMainHeader .bili-header__bar {
   pointer-events: none !important;
 }
 
-/* Clean dark mode adaptation for Bilibili subpages */
-html.bewly-safari-dark:not(.bewly-safari-home-active) {
+/* Deep Dark Mode & Modern Styling for Bilibili Subpages (Video Player, Comments, Search, Dynamic, Space) */
+html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) {
   color-scheme: dark;
+  --bg1: #0d1016 !important;
+  --bg2: #151922 !important;
+  --bg3: #1c222e !important;
+  --graph_bg_thin: #151922 !important;
+  --graph_bg_regular: #1c222e !important;
+  --graph_bg_thick: #242b3a !important;
+  --line_light: rgba(255, 255, 255, 0.08) !important;
+  --line_regular: rgba(255, 255, 255, 0.12) !important;
+  --text1: #f2f4f8 !important;
+  --text2: #aeb6c4 !important;
+  --text3: #7d8697 !important;
 }
 
-html.bewly-safari-dark:not(.bewly-safari-home-active) body {
+html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) body,
+html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) #app,
+html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) .video-container-v1,
+html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) .bili-dyn-home--member,
+html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) .search-layout {
   background-color: #0d1016 !important;
-  color: #e6edf3 !important;
+  color: #f2f4f8 !important;
+}
+
+html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) .bpx-player-container {
+  border-radius: 14px !important;
+  overflow: hidden !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45) !important;
+}
+
+html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) .video-info-container .video-title,
+html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) .up-info-container .up-name,
+html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) .bili-video-card__info--tit,
+html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) .video-page-card-small .title {
+  color: #f2f4f8 !important;
+}
+
+html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) .bili-dyn-item,
+html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) .bili-dyn-list-tabs,
+html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) .bili-dyn-up-list,
+html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) .bili-dyn-publishing,
+html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) .video-pod,
+html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) .base-video-sections-v1,
+html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) .reply-box-textarea,
+html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) .search-input-wrap {
+  background-color: #161b24 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #f2f4f8 !important;
+  border-radius: 14px !important;
+}
+
+html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) .bili-video-card,
+html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) .video-page-card-small {
+  border-radius: 12px !important;
 }

@@ -1,21 +1,44 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
-import { formatCount, formatDuration, formatRelativeTime, toggleWatchLater } from '../../shared/bilibili-api'
-import type { CardLayoutMode, VideoItem } from '../../shared/types'
+import {
+  dislikeVideo,
+  formatCount,
+  formatDuration,
+  formatRelativeTime,
+  getVideoPreviewUrl,
+  toggleWatchLater,
+} from '../../shared/bilibili-api'
+import { t } from '../../shared/i18n'
+import type { CardLayoutMode, LanguageCode, VideoItem } from '../../shared/types'
 import { IconMoreVertical, IconPlay, IconWatchLater } from './Icons'
 
 interface VideoCardProps {
   video: VideoItem
   openInNewTab: boolean
   layout?: CardLayoutMode
+  enablePreview?: boolean
+  language?: LanguageCode
   onNotify: (msg: string) => void
   onDismiss?: (id: string) => void
+  onBlockAuthor?: (author: string) => void
 }
 
-export function VideoCard({ video, openInNewTab, layout = 'grid', onNotify, onDismiss }: VideoCardProps) {
+export function VideoCard({
+  video,
+  openInNewTab,
+  layout = 'grid',
+  enablePreview = true,
+  language = 'zh-CN',
+  onNotify,
+  onDismiss,
+  onBlockAuthor,
+}: VideoCardProps) {
   const [saved, setSaved] = useState(Boolean(video.isWatchLater))
   const [busy, setBusy] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+  const [previewVisible, setPreviewVisible] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
+  const hoverTimerRef = useRef<number | null>(null)
 
   const target = openInNewTab ? '_blank' : '_self'
 
@@ -29,6 +52,32 @@ export function VideoCard({ video, openInNewTab, layout = 'grid', onNotify, onDi
     document.addEventListener('pointerdown', onDown)
     return () => document.removeEventListener('pointerdown', onDown)
   }, [menuOpen])
+
+  useEffect(() => {
+    return () => {
+      if (hoverTimerRef.current) window.clearTimeout(hoverTimerRef.current)
+    }
+  }, [])
+
+  const onThumbEnter = () => {
+    if (!enablePreview || !video.bvid.startsWith('BV')) return
+    hoverTimerRef.current = window.setTimeout(async () => {
+      const url = await getVideoPreviewUrl(video.bvid)
+      if (url) {
+        setPreviewUrl(url)
+        setPreviewVisible(true)
+      }
+    }, 550)
+  }
+
+  const onThumbLeave = () => {
+    if (hoverTimerRef.current) {
+      window.clearTimeout(hoverTimerRef.current)
+      hoverTimerRef.current = null
+    }
+    setPreviewVisible(false)
+    setPreviewUrl(null)
+  }
 
   const handleToggleWatchLater = async (e: MouseEvent) => {
     e.preventDefault()
@@ -54,6 +103,17 @@ export function VideoCard({ video, openInNewTab, layout = 'grid', onNotify, onDi
     }
   }
 
+  const handleNotInterested = async () => {
+    setMenuOpen(false)
+    onDismiss?.(video.id)
+    if (video.aid > 0) {
+      const synced = await dislikeVideo(video.aid)
+      onNotify(synced ? '已反馈不感兴趣，将减少此类推荐' : '已隐藏该内容')
+    } else {
+      onNotify('已隐藏该内容')
+    }
+  }
+
   const copyLink = async () => {
     setMenuOpen(false)
     try {
@@ -72,7 +132,14 @@ export function VideoCard({ video, openInNewTab, layout = 'grid', onNotify, onDi
 
   return (
     <article class={`bewly-card layout-${layout}`}>
-      <a class="bewly-card-thumb-wrap" href={video.url} target={target} rel="noopener noreferrer">
+      <a
+        class="bewly-card-thumb-wrap"
+        href={video.url}
+        target={target}
+        rel="noopener noreferrer"
+        onMouseEnter={onThumbEnter}
+        onMouseLeave={onThumbLeave}
+      >
         {thumbUrl && (
           <img
             class="bewly-card-thumb"
@@ -82,12 +149,23 @@ export function VideoCard({ video, openInNewTab, layout = 'grid', onNotify, onDi
             referrerPolicy="no-referrer"
           />
         )}
+        {previewVisible && previewUrl && (
+          <video
+            class="bewly-card-preview-video"
+            src={previewUrl}
+            muted
+            autoPlay
+            loop
+            playsInline
+            preload="metadata"
+          />
+        )}
         {video.duration > 0 && <span class="bewly-card-duration">{formatDuration(video.duration)}</span>}
         {video.aid > 0 && (
           <button
             type="button"
             class={`bewly-card-wl-btn ${saved ? 'saved' : ''}`}
-            title={saved ? '移出稍后再看' : '稍后再看'}
+            title={saved ? t(language, 'removeWatchLater') : t(language, 'addWatchLater')}
             onClick={handleToggleWatchLater}
           >
             <IconWatchLater size={17} filled={saved} />
@@ -126,7 +204,7 @@ export function VideoCard({ video, openInNewTab, layout = 'grid', onNotify, onDi
                       handleToggleWatchLater(e)
                     }}
                   >
-                    {saved ? '移出稍后再看' : '加入稍后再看'}
+                    {saved ? t(language, 'removeWatchLater') : t(language, 'addWatchLater')}
                   </button>
                 )}
                 {video.authorMid > 0 && (
@@ -137,23 +215,27 @@ export function VideoCard({ video, openInNewTab, layout = 'grid', onNotify, onDi
                     rel="noopener noreferrer"
                     onClick={() => setMenuOpen(false)}
                   >
-                    访问 UP 主空间
+                    {t(language, 'visitSpace')}
                   </a>
                 )}
                 <button type="button" class="bewly-suggest-item" onClick={copyLink}>
-                  复制链接
+                  {t(language, 'copyLink')}
                 </button>
                 {onDismiss && (
+                  <button type="button" class="bewly-suggest-item" onClick={handleNotInterested}>
+                    {t(language, 'notInterested')}
+                  </button>
+                )}
+                {onBlockAuthor && video.author && (
                   <button
                     type="button"
                     class="bewly-suggest-item"
                     onClick={() => {
                       setMenuOpen(false)
-                      onDismiss(video.id)
-                      onNotify('已隐藏该内容')
+                      onBlockAuthor(video.author)
                     }}
                   >
-                    不感兴趣
+                    {t(language, 'blockAuthor')}
                   </button>
                 )}
               </div>

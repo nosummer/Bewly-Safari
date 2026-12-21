@@ -1,6 +1,15 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
+import { LANGUAGE_OPTIONS, t } from '../../shared/i18n'
 import { ACCENT_PRESETS, DEFAULT_SETTINGS, WALLPAPER_PRESETS } from '../../shared/settings'
-import type { BewlySettings, DockPosition, HomeTabId, MomentsFilterType, ThemeMode, WallpaperMode } from '../../shared/types'
+import type {
+  BewlySettings,
+  DockPosition,
+  HomeTabId,
+  LanguageCode,
+  MomentsFilterType,
+  ThemeMode,
+  WallpaperMode,
+} from '../../shared/types'
 import { IconClose, IconImage, IconLayout, IconPalette, IconSettings, IconSparkles } from './Icons'
 
 interface SettingsModalProps {
@@ -11,7 +20,14 @@ interface SettingsModalProps {
   onClose: () => void
 }
 
-type SectionId = 'general' | 'appearance' | 'wallpaper' | 'layout'
+type SectionId = 'general' | 'appearance' | 'wallpaper' | 'layout' | 'filter' | 'advanced'
+
+const FONT_PRESETS = [
+  { label: '系统默认', value: '' },
+  { label: '苹方 (PingFang)', value: '"PingFang SC", -apple-system, sans-serif' },
+  { label: '思源黑体', value: '"Noto Sans SC", "Source Han Sans SC", sans-serif' },
+  { label: '霞鹜文楷', value: '"LXGW WenKai", "Kaiti SC", serif' },
+]
 
 const ALL_TABS: Array<{ id: HomeTabId; label: string }> = [
   { id: 'for-you', label: '个性推荐' },
@@ -41,7 +57,10 @@ function isMomentsFilterDisabled(id: MomentsFilterType, selected: MomentsFilterT
 
 export function SettingsModal({ settings, isDark, onUpdate, onReset, onClose }: SettingsModalProps) {
   const [section, setSection] = useState<SectionId>('general')
+  const [kwInput, setKwInput] = useState('')
+  const [authorInput, setAuthorInput] = useState('')
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const lang = settings.language
 
   // Lock background page scroll while modal is open
   useEffect(() => {
@@ -134,24 +153,32 @@ export function SettingsModal({ settings, isDark, onUpdate, onReset, onClose }: 
         <aside class="bewly-modal-sidebar" onWheel={trapModalWheel}>
           <div class="bewly-modal-title">
             <IconSparkles size={18} />
-            <span>Bewly 设置</span>
+            <span>{t(lang, 'settingsTitle')}</span>
           </div>
 
           <button type="button" class={`bewly-nav-btn ${section === 'general' ? 'active' : ''}`} onClick={() => setSection('general')}>
             <IconSettings size={16} />
-            <span>通用</span>
+            <span>{t(lang, 'sec_general')}</span>
           </button>
           <button type="button" class={`bewly-nav-btn ${section === 'appearance' ? 'active' : ''}`} onClick={() => setSection('appearance')}>
             <IconPalette size={16} />
-            <span>外观与主题</span>
+            <span>{t(lang, 'sec_appearance')}</span>
           </button>
           <button type="button" class={`bewly-nav-btn ${section === 'wallpaper' ? 'active' : ''}`} onClick={() => setSection('wallpaper')}>
             <IconImage size={16} />
-            <span>壁纸与背景</span>
+            <span>{t(lang, 'sec_wallpaper')}</span>
           </button>
           <button type="button" class={`bewly-nav-btn ${section === 'layout' ? 'active' : ''}`} onClick={() => setSection('layout')}>
             <IconLayout size={16} />
-            <span>顶栏与 Dock</span>
+            <span>{t(lang, 'sec_layout')}</span>
+          </button>
+          <button type="button" class={`bewly-nav-btn ${section === 'filter' ? 'active' : ''}`} onClick={() => setSection('filter')}>
+            <IconClose size={16} />
+            <span>{t(lang, 'sec_filter')}</span>
+          </button>
+          <button type="button" class={`bewly-nav-btn ${section === 'advanced' ? 'active' : ''}`} onClick={() => setSection('advanced')}>
+            <IconSparkles size={16} />
+            <span>{t(lang, 'sec_advanced')}</span>
           </button>
         </aside>
 
@@ -159,9 +186,11 @@ export function SettingsModal({ settings, isDark, onUpdate, onReset, onClose }: 
           <div class="bewly-modal-head">
             <h2>
               {section === 'general' && '通用设置'}
-              {section === 'appearance' && '外观与主题'}
+              {section === 'appearance' && '外观与排版'}
               {section === 'wallpaper' && '壁纸与背景'}
               {section === 'layout' && '顶栏、Dock 与首页标签'}
+              {section === 'filter' && '内容过滤与屏蔽'}
+              {section === 'advanced' && '自定义 CSS 与快捷键'}
             </h2>
             <button type="button" class="bewly-icon-btn" aria-label="关闭设置" onClick={onClose}>
               <IconClose size={18} />
@@ -174,6 +203,25 @@ export function SettingsModal({ settings, isDark, onUpdate, onReset, onClose }: 
             <div class="bewly-setting-group">
               <div class="bewly-setting-row">
                 <div class="bewly-setting-label">
+                  <strong>界面语言</strong>
+                  <span>即时切换界面显示语言</span>
+                </div>
+                <div class="bewly-segmented">
+                  {LANGUAGE_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.code}
+                      type="button"
+                      class={settings.language === opt.code ? 'active' : ''}
+                      onClick={() => onUpdate({ language: opt.code as LanguageCode })}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div class="bewly-setting-row">
+                <div class="bewly-setting-label">
                   <strong>启用 Bewly 首页重构</strong>
                   <span>在 Bilibili 首页使用现代化卡片流、搜索栏与壁纸</span>
                 </div>
@@ -181,6 +229,18 @@ export function SettingsModal({ settings, isDark, onUpdate, onReset, onClose }: 
                   type="button"
                   class={`bewly-switch ${settings.useBewlyHome ? 'on' : ''}`}
                   onClick={() => onUpdate({ useBewlyHome: !settings.useBewlyHome })}
+                />
+              </div>
+
+              <div class="bewly-setting-row">
+                <div class="bewly-setting-label">
+                  <strong>视频卡片悬停自动预览</strong>
+                  <span>鼠标停留在封面上 0.5 秒后静音播放视频预览</span>
+                </div>
+                <button
+                  type="button"
+                  class={`bewly-switch ${settings.enableVideoPreview ? 'on' : ''}`}
+                  onClick={() => onUpdate({ enableVideoPreview: !settings.enableVideoPreview })}
                 />
               </div>
 
@@ -319,6 +379,62 @@ export function SettingsModal({ settings, isDark, onUpdate, onReset, onClose }: 
                   type="button"
                   class={`bewly-switch ${settings.frostedGlass ? 'on' : ''}`}
                   onClick={() => onUpdate({ frostedGlass: !settings.frostedGlass })}
+                />
+              </div>
+
+              <div class="bewly-setting-row">
+                <div class="bewly-setting-label">
+                  <strong>子页面深色模式适配</strong>
+                  <span>为视频播放页、评论区、搜索页与动态页提供统一深色外观</span>
+                </div>
+                <button
+                  type="button"
+                  class={`bewly-switch ${settings.adaptSubpages ? 'on' : ''}`}
+                  onClick={() => onUpdate({ adaptSubpages: !settings.adaptSubpages })}
+                />
+              </div>
+
+              <div class="bewly-setting-row">
+                <div class="bewly-setting-label">
+                  <strong>取消视频标题加粗</strong>
+                  <span>让首页视频标题字重更轻盈柔和</span>
+                </div>
+                <button
+                  type="button"
+                  class={`bewly-switch ${settings.removeTitleBold ? 'on' : ''}`}
+                  onClick={() => onUpdate({ removeTitleBold: !settings.removeTitleBold })}
+                />
+              </div>
+
+              <div class="bewly-setting-row" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+                <div class="bewly-setting-label">
+                  <strong>全局字体</strong>
+                  <span>选择预设字体或输入本地已安装的字体名称</span>
+                </div>
+                <div class="bewly-chip-row" style={{ padding: 0 }}>
+                  {FONT_PRESETS.map((fp) => (
+                    <button
+                      key={fp.label}
+                      type="button"
+                      class="bewly-chip"
+                      style={
+                        settings.fontFamily === fp.value
+                          ? { background: 'var(--bewly-accent)', color: '#fff', fontWeight: 600 }
+                          : undefined
+                      }
+                      onClick={() => onUpdate({ fontFamily: fp.value })}
+                    >
+                      {fp.label}
+                    </button>
+                  ))}
+                </div>
+                <input
+                  type="text"
+                  class="bewly-text-input"
+                  style={{ width: '100%' }}
+                  placeholder='自定义 CSS font-family，例如 "PingFang SC", sans-serif'
+                  value={settings.fontFamily}
+                  onInput={(e) => onUpdate({ fontFamily: (e.currentTarget as HTMLInputElement).value })}
                 />
               </div>
 
@@ -600,6 +716,175 @@ export function SettingsModal({ settings, isDark, onUpdate, onReset, onClose }: 
                     )
                   })}
                 </div>
+              </div>
+            </div>
+          )}
+
+          {section === 'filter' && (
+            <div class="bewly-setting-group">
+              <div class="bewly-setting-row">
+                <div class="bewly-setting-label">
+                  <strong>过滤广告与推广卡片</strong>
+                  <span>自动隐藏推荐流中的商业推广与广告视频</span>
+                </div>
+                <button
+                  type="button"
+                  class={`bewly-switch ${settings.filterAds ? 'on' : ''}`}
+                  onClick={() => onUpdate({ filterAds: !settings.filterAds })}
+                />
+              </div>
+
+              <div class="bewly-setting-row">
+                <div class="bewly-setting-label">
+                  <strong>过滤竖屏短视频</strong>
+                  <span>隐藏高度大于宽度的竖屏短视频卡片</span>
+                </div>
+                <button
+                  type="button"
+                  class={`bewly-switch ${settings.filterVerticalVideos ? 'on' : ''}`}
+                  onClick={() => onUpdate({ filterVerticalVideos: !settings.filterVerticalVideos })}
+                />
+              </div>
+
+              <div class="bewly-setting-row" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+                <div class="bewly-setting-label">
+                  <strong>标题关键词屏蔽</strong>
+                  <span>包含以下关键词的视频将不会出现在首页推荐流中</span>
+                </div>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <input
+                    type="text"
+                    class="bewly-text-input"
+                    style={{ flex: 1 }}
+                    placeholder="输入关键词后按回车添加"
+                    value={kwInput}
+                    onInput={(e) => setKwInput((e.currentTarget as HTMLInputElement).value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && kwInput.trim()) {
+                        const kw = kwInput.trim()
+                        if (!settings.blockedKeywords.includes(kw)) {
+                          onUpdate({ blockedKeywords: [...settings.blockedKeywords, kw] })
+                        }
+                        setKwInput('')
+                      }
+                    }}
+                  />
+                  <button
+                    type="button"
+                    class="bewly-chip"
+                    onClick={() => {
+                      const kw = kwInput.trim()
+                      if (kw && !settings.blockedKeywords.includes(kw)) {
+                        onUpdate({ blockedKeywords: [...settings.blockedKeywords, kw] })
+                      }
+                      setKwInput('')
+                    }}
+                  >
+                    添加
+                  </button>
+                </div>
+                {settings.blockedKeywords.length > 0 && (
+                  <div class="bewly-chip-row" style={{ padding: 0, marginTop: '6px' }}>
+                    {settings.blockedKeywords.map((kw) => (
+                      <button
+                        key={kw}
+                        type="button"
+                        class="bewly-chip"
+                        title="点击移除"
+                        onClick={() => onUpdate({ blockedKeywords: settings.blockedKeywords.filter((x) => x !== kw) })}
+                      >
+                        {kw} ×
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div class="bewly-setting-row" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+                <div class="bewly-setting-label">
+                  <strong>屏蔽 UP 主列表</strong>
+                  <span>可在视频卡片「⋮」菜单一键屏蔽，点击标签可解除屏蔽</span>
+                </div>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <input
+                    type="text"
+                    class="bewly-text-input"
+                    style={{ flex: 1 }}
+                    placeholder="输入 UP 主名称后按回车添加"
+                    value={authorInput}
+                    onInput={(e) => setAuthorInput((e.currentTarget as HTMLInputElement).value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && authorInput.trim()) {
+                        const up = authorInput.trim()
+                        if (!settings.blockedAuthors.includes(up)) {
+                          onUpdate({ blockedAuthors: [...settings.blockedAuthors, up] })
+                        }
+                        setAuthorInput('')
+                      }
+                    }}
+                  />
+                  <button
+                    type="button"
+                    class="bewly-chip"
+                    onClick={() => {
+                      const up = authorInput.trim()
+                      if (up && !settings.blockedAuthors.includes(up)) {
+                        onUpdate({ blockedAuthors: [...settings.blockedAuthors, up] })
+                      }
+                      setAuthorInput('')
+                    }}
+                  >
+                    添加
+                  </button>
+                </div>
+                {settings.blockedAuthors.length > 0 && (
+                  <div class="bewly-chip-row" style={{ padding: 0, marginTop: '6px' }}>
+                    {settings.blockedAuthors.map((up) => (
+                      <button
+                        key={up}
+                        type="button"
+                        class="bewly-chip"
+                        title="点击解除屏蔽"
+                        onClick={() => onUpdate({ blockedAuthors: settings.blockedAuthors.filter((x) => x !== up) })}
+                      >
+                        {up} ×
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {section === 'advanced' && (
+            <div class="bewly-setting-group">
+              <div class="bewly-setting-row">
+                <div class="bewly-setting-label">
+                  <strong>启用全局快捷键</strong>
+                  <span>
+                    <kbd class="bewly-kbd">/</kbd> 或 <kbd class="bewly-kbd">⌘K</kbd> 聚焦搜索 ·{' '}
+                    <kbd class="bewly-kbd">R</kbd> 刷新推荐 · <kbd class="bewly-kbd">Esc</kbd> 关闭弹窗/回首页
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  class={`bewly-switch ${settings.enableShortcuts ? 'on' : ''}`}
+                  onClick={() => onUpdate({ enableShortcuts: !settings.enableShortcuts })}
+                />
+              </div>
+
+              <div class="bewly-setting-row" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+                <div class="bewly-setting-label">
+                  <strong>自定义 CSS 注入</strong>
+                  <span>实时注入到 Bewly 界面与 B 站页面，方便个性化微调</span>
+                </div>
+                <textarea
+                  class="bewly-textarea"
+                  rows={7}
+                  placeholder="/* 例如：.bewly-card { border-radius: 22px; } */"
+                  value={settings.customCss}
+                  onInput={(e) => onUpdate({ customCss: (e.currentTarget as HTMLTextAreaElement).value })}
+                />
               </div>
             </div>
           )}

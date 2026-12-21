@@ -63,6 +63,19 @@ export const DEFAULT_SETTINGS: BewlySettings = {
   cardLayout: 'grid',
   tabCardLayouts: {},
 
+  enableVideoPreview: true,
+  enableShortcuts: true,
+  adaptSubpages: true,
+
+  fontFamily: '',
+  removeTitleBold: false,
+  customCss: '',
+
+  filterAds: true,
+  filterVerticalVideos: false,
+  blockedKeywords: [],
+  blockedAuthors: [],
+
   showTopBar: true,
   autoHideTopBar: false,
   topBarSearchAlwaysVisible: true,

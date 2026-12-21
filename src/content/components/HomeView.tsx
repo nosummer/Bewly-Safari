@@ -8,6 +8,7 @@ import {
   getRecommendVideos,
   getWatchLaterList,
 } from '../../shared/bilibili-api'
+import { getTabLabel, t } from '../../shared/i18n'
 import { WALLPAPER_PRESETS } from '../../shared/settings'
 import type { BewlySettings, CardLayoutMode, HomeTabId, UserInfo, VideoItem } from '../../shared/types'
 import { IconGrid, IconGridCompact, IconList } from './Icons'
@@ -21,17 +22,8 @@ interface HomeViewProps {
   topBarHidden: boolean
   refreshSignal: number
   onChangeTabLayout: (tabId: HomeTabId, layout: CardLayoutMode) => void
+  onBlockAuthor: (author: string) => void
   onNotify: (msg: string) => void
-}
-
-const TAB_LABELS: Record<HomeTabId, string> = {
-  'for-you': '个性推荐',
-  following: '正在关注',
-  bangumi: '订阅剧集',
-  trending: '热门视频',
-  ranking: '排行',
-  live: '直播',
-  'watch-later': '稍后再看',
 }
 
 function getGreeting(uname?: string): string {
@@ -52,6 +44,7 @@ export function HomeView({
   topBarHidden,
   refreshSignal,
   onChangeTabLayout,
+  onBlockAuthor,
   onNotify,
 }: HomeViewProps) {
   const visibleTabs = settings.visibleHomeTabs.length > 0 ? settings.visibleHomeTabs : (['for-you', 'trending'] as HomeTabId[])
@@ -191,7 +184,19 @@ export function HomeView({
           ? `cols-${settings.gridColumns}`
           : ''
 
-  const visibleVideos = videos.filter((v) => !dismissedIds.has(v.id))
+  const blockedKw = (settings.blockedKeywords ?? []).map((k) => k.trim().toLowerCase()).filter(Boolean)
+  const blockedUp = (settings.blockedAuthors ?? []).map((a) => a.trim().toLowerCase()).filter(Boolean)
+
+  const visibleVideos = videos.filter((v) => {
+    if (dismissedIds.has(v.id)) return false
+    if (settings.filterAds && v.isAd) return false
+    if (settings.filterVerticalVideos && v.isVertical) return false
+    const titleLower = v.title.toLowerCase()
+    const authorLower = v.author.toLowerCase()
+    if (blockedKw.some((kw) => titleLower.includes(kw))) return false
+    if (blockedUp.some((up) => authorLower === up || authorLower.includes(up))) return false
+    return true
+  })
 
   return (
     <main class={`bewly-home-root ${hasHero ? '' : 'no-hero'}`}>
@@ -226,7 +231,7 @@ export function HomeView({
                 class={`bewly-tab-btn ${activeTab === tabId ? 'active' : ''}`}
                 onClick={() => setActiveTab(tabId)}
               >
-                {TAB_LABELS[tabId]}
+                {getTabLabel(settings.language, tabId)}
               </button>
             ))}
           </div>
@@ -278,7 +283,7 @@ export function HomeView({
           <div class="bewly-center-status">
             <div>{error}</div>
             <button type="button" class="bewly-primary-btn" onClick={handleRefresh}>
-              重新加载
+              {t(settings.language, 'reload')}
             </button>
           </div>
         ) : visibleVideos.length === 0 ? (
@@ -300,16 +305,19 @@ export function HomeView({
                   key={video.id}
                   video={video}
                   layout={layout}
+                  enablePreview={settings.enableVideoPreview}
+                  language={settings.language}
                   openInNewTab={settings.openInNewTab}
                   onNotify={onNotify}
                   onDismiss={(id) => setDismissedIds((prev) => new Set(prev).add(id))}
+                  onBlockAuthor={onBlockAuthor}
                 />
               ))}
             </div>
 
             <div ref={sentinelRef} class="bewly-center-status" style={{ padding: '32px 0' }}>
               {loadingMore ? (
-                <span>正在加载更多精彩视频...</span>
+                <span>{t(settings.language, 'loadingMore')}</span>
               ) : hasMore ? (
                 <button
                   type="button"
@@ -320,10 +328,10 @@ export function HomeView({
                     fetchTab(activeTab, false, next, dynOffset)
                   }}
                 >
-                  加载更多
+                  {t(settings.language, 'loadMore')}
                 </button>
               ) : (
-                <span>已经到底啦</span>
+                <span>{t(settings.language, 'noMore')}</span>
               )}
             </div>
           </>

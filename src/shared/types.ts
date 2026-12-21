@@ -4,10 +4,12 @@ export type HomeTabId = 'for-you' | 'following' | 'bangumi' | 'trending' | 'rank
 export type CardLayoutMode = 'grid' | 'compact' | 'list'
 export type WallpaperMode = 'preset' | 'custom' | 'none'
 export type MomentsFilterType = 'all' | 'dynamic' | 'dynamic-video' | 'video-post'
+export type LanguageCode = 'zh-CN' | 'zh-TW' | 'en' | 'zh-HK'
+export type ActivePageView = 'home' | 'search' | 'anime' | 'favorites' | 'history' | 'watch-later'
 
 export interface BewlySettings {
   enabled: boolean
-  language: 'zh-CN' | 'en'
+  language: LanguageCode
   theme: ThemeMode
   accentColor: string
   frostedGlass: boolean
@@ -15,6 +17,22 @@ export interface BewlySettings {
   gridColumns: number // 0 = auto responsive, or 4..6
   cardLayout: CardLayoutMode
   tabCardLayouts: Partial<Record<HomeTabId, CardLayoutMode>>
+
+  // Video & Interaction
+  enableVideoPreview: boolean
+  enableShortcuts: boolean
+  adaptSubpages: boolean
+
+  // Typography & Custom CSS
+  fontFamily: string
+  removeTitleBold: boolean
+  customCss: string
+
+  // Content Filtering
+  filterAds: boolean
+  filterVerticalVideos: boolean
+  blockedKeywords: string[]
+  blockedAuthors: string[]
 
   // TopBar
   showTopBar: boolean
@@ -71,6 +89,8 @@ export interface VideoItem {
   rcmdReason?: string
   url: string
   isWatchLater?: boolean
+  isAd?: boolean
+  isVertical?: boolean
 }
 
 export interface HistoryItem {

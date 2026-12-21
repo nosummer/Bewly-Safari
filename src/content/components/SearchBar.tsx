@@ -100,6 +100,7 @@ export function SearchBar({ hero = false, openInNewTab, placeholder = '搜索 Bi
         <IconSearch size={hero ? 19 : 17} />
         <input
           class="bewly-search-input"
+          data-bewly-search="true"
           type="text"
           value={query}
           placeholder={placeholder}

@@ -141,6 +141,9 @@ export async function getRecommendVideos(freshIdx = 1, ps = 16): Promise<VideoIt
       duration: number
       pubdate?: number
       uri?: string
+      goto?: string
+      business_info?: unknown
+      dimension?: { width?: number; height?: number }
       owner?: { mid: number; name: string; face: string }
       stat?: { view: number; danmaku: number }
       rcmd_reason?: { content?: string }
@@ -165,6 +168,8 @@ export async function getRecommendVideos(freshIdx = 1, ps = 16): Promise<VideoIt
       pubdate: v.pubdate,
       rcmdReason: v.rcmd_reason?.content || undefined,
       url: `https://www.bilibili.com/video/${v.bvid}`,
+      isAd: v.goto === 'ad' || Boolean(v.business_info),
+      isVertical: Boolean(v.dimension && v.dimension.height && v.dimension.width && v.dimension.height > v.dimension.width),
     }))
 }
 
@@ -805,6 +810,122 @@ export async function getLiveVideos(page = 1): Promise<VideoItem[]> {
   }
 
   return results
+}
+
+const previewUrlCache = new Map<string, string | null>()
+
+export async function getVideoPreviewUrl(bvid: string): Promise<string | null> {
+  if (!bvid || !bvid.startsWith('BV')) return null
+  if (previewUrlCache.has(bvid)) return previewUrlCache.get(bvid) ?? null
+
+  try {
+    const viewRes = await fetchJson<BiliResponse<{ cid?: number }>>(
+      `https://api.bilibili.com/x/web-interface/view?bvid=${encodeURIComponent(bvid)}`,
+    )
+    const cid = viewRes.data?.cid
+    if (!cid) {
+      previewUrlCache.set(bvid, null)
+      return null
+    }
+
+    const playRes = await fetchJson<BiliResponse<{ durl?: Array<{ url?: string }> }>>(
+      `https://api.bilibili.com/x/player/playurl?bvid=${encodeURIComponent(bvid)}&cid=${cid}&qn=16&fnval=1&platform=html5&high_quality=0`,
+    )
+    const url = normalizeUrl(playRes.data?.durl?.[0]?.url) || null
+    previewUrlCache.set(bvid, url)
+    return url
+  } catch {
+    previewUrlCache.set(bvid, null)
+    return null
+  }
+}
+
+export async function dislikeVideo(aid: number): Promise<boolean> {
+  const csrf = getCsrfToken()
+  if (!csrf || !aid) return false
+  try {
+    const body = new URLSearchParams({
+      id: String(aid),
+      goto: 'av',
+      reason_id: '1',
+      csrf,
+    }).toString()
+    const res = await fetchJson<BiliResponse>('https://api.bilibili.com/x/feed/dislike', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body,
+    })
+    return res.code === 0
+  } catch {
+    return false
+  }
+}
+
+export async function searchVideos(
+  keyword: string,
+  page = 1,
+  order: 'totalrank' | 'click' | 'pubdate' | 'dm' = 'totalrank',
+): Promise<{ items: VideoItem[]; hasMore: boolean }> {
+  const clean = keyword.trim()
+  if (!clean) return { items: [], hasMore: false }
+  const keys = await ensureWbiKeys()
+  let url = `https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=${encodeURIComponent(clean)}&page=${page}&order=${order}`
+  if (keys) {
+    const qs = signWbiParams(
+      { search_type: 'video', keyword: clean, page, order },
+      keys.imgKey,
+      keys.subKey,
+    )
+    url = `https://api.bilibili.com/x/web-interface/wbi/search/type?${qs}`
+  }
+
+  const res = await fetchJson<BiliResponse<{
+    numPages?: number
+    result?: Array<{
+      aid: number
+      bvid: string
+      title: string
+      pic: string
+      duration: string
+      author: string
+      mid: number
+      upic?: string
+      play: number
+      video_review: number
+      pubdate?: number
+    }>
+  }>>(url)
+
+  const parseDur = (txt?: string): number => {
+    if (!txt) return 0
+    const parts = txt.split(':').map(Number)
+    if (parts.length === 2) return (parts[0] || 0) * 60 + (parts[1] || 0)
+    if (parts.length === 3) return (parts[0] || 0) * 3600 + (parts[1] || 0) * 60 + (parts[2] || 0)
+    return 0
+  }
+
+  const items: VideoItem[] = (res.data?.result ?? [])
+    .filter((v) => v.bvid)
+    .map((v) => ({
+      id: `search-${v.bvid}-${page}`,
+      aid: v.aid,
+      bvid: v.bvid,
+      title: v.title.replace(/<[^>]+>/g, ''),
+      pic: normalizeUrl(v.pic),
+      duration: parseDur(v.duration),
+      author: v.author || 'UP主',
+      authorMid: v.mid ?? 0,
+      authorFace: normalizeUrl(v.upic),
+      views: v.play ?? 0,
+      danmaku: v.video_review ?? 0,
+      pubdate: v.pubdate,
+      url: `https://www.bilibili.com/video/${v.bvid}`,
+    }))
+
+  return {
+    items,
+    hasMore: page < (res.data?.numPages ?? 1) && items.length > 0,
+  }
 }
 
 export function formatCount(num: number): string {
