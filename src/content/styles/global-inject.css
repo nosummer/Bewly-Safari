@@ -55,16 +55,18 @@ html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) .search-layout {
   color: #f2f4f8 !important;
 }
 
-/* Full 4-corner rounded video player in Safari:
- * Clip the outermost #bilibili-player (which wraps both <video> and bottom danmaku sending bar)
- * and keep #playerWrap/.player-wrap transparent so no square black box peeks behind the corners. */
+/* Separate 4-corner rounding for video window (.bpx-player-video-area) and danmaku bar (.bpx-player-sending-bar) */
 html:not(.bewly-safari-home-active) #playerWrap,
-html:not(.bewly-safari-home-active) .player-wrap {
+html:not(.bewly-safari-home-active) .player-wrap,
+html:not(.bewly-safari-home-active) #bilibili-player,
+html:not(.bewly-safari-home-active) #bilibili-player .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]),
+html:not(.bewly-safari-home-active) #bilibili-player .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]) .bpx-player-primary-area {
   background: transparent !important;
-  border-radius: 14px !important;
+  box-shadow: none !important;
 }
 
-html:not(.bewly-safari-home-active) #bilibili-player:not(:has([data-screen="full"], [data-screen="web"])) {
+/* 1) Video playback window: independent 4 rounded corners */
+html:not(.bewly-safari-home-active) #bilibili-player .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]) .bpx-player-video-area {
   border-radius: 14px !important;
   overflow: hidden !important;
   clip-path: inset(0 round 14px) !important;
@@ -72,9 +74,22 @@ html:not(.bewly-safari-home-active) #bilibili-player:not(:has([data-screen="full
   isolation: isolate !important;
 }
 
-html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) #playerWrap:not(:has([data-screen="full"], [data-screen="web"])),
-html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) .player-wrap:not(:has([data-screen="full"], [data-screen="web"])) {
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45) !important;
+/* 2) Danmaku sending bar: independent 4 rounded corners separated cleanly below video */
+html:not(.bewly-safari-home-active) #bilibili-player .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]) .bpx-player-sending-area {
+  margin-top: 8px !important;
+  background: transparent !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+
+html:not(.bewly-safari-home-active) #bilibili-player .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]) .bpx-player-sending-bar {
+  border-radius: 12px !important;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12) !important;
+}
+
+html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) #bilibili-player .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]) .bpx-player-sending-bar {
+  background-color: #161b24 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 
 html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) .video-info-container .video-title,
