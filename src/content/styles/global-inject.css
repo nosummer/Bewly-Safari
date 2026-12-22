@@ -55,10 +55,18 @@ html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) .search-layout {
   color: #f2f4f8 !important;
 }
 
-/* Separate 4-corner rounding for video window and danmaku sending bar:
- * 1) Strip backgrounds/shadows/borders from all outer wrappers so no square frame or white line peeks through.
- * 2) Apply border-radius directly to .bpx-player-video-area, .bpx-player-video-wrap, AND <video> for Safari GPU layer.
- * 3) Offset .bpx-player-sending-area downward with translateY(12px) so it creates a clean gap WITHOUT shrinking 16:9 video! */
+/* Hide Bilibili's SSR player skeleton placeholder sitting behind #bilibili-player (causes black square corners & white bottom line!)
+ * Use visibility: hidden (not display: none) so layout height reservation is preserved. */
+html:not(.bewly-safari-home-active) #bilibili-player-placeholder,
+html:not(.bewly-safari-home-active) #bilibili-player-placeholder-top,
+html:not(.bewly-safari-home-active) #bilibili-player-placeholder-bottom {
+  visibility: hidden !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+/* Separate 4-corner rounding for video window and danmaku sending bar */
 html:not(.bewly-safari-home-active) #playerWrap,
 html:not(.bewly-safari-home-active) .player-wrap {
   background: transparent !important;
@@ -77,13 +85,20 @@ html:not(.bewly-safari-home-active) .bpx-player-container:not([data-screen="full
   overflow: visible !important;
 }
 
-/* Video playback window: clip the entire .bpx-player-video-area player box (NOT inner <video>) into 4 clean rounded corners */
+/* Video playback window: clip the entire .bpx-player-video-area player box cleanly on all 4 corners */
 html:not(.bewly-safari-home-active) .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]) .bpx-player-video-area {
   border-radius: 14px !important;
   overflow: hidden !important;
   clip-path: inset(0 round 14px) !important;
   -webkit-clip-path: inset(0 round 14px) !important;
   isolation: isolate !important;
+}
+
+html:not(.bewly-safari-home-active) .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]) .bpx-player-video-perch,
+html:not(.bewly-safari-home-active) .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]) .bpx-player-video-wrap,
+html:not(.bewly-safari-home-active) .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]) .bpx-player-video-wrap video,
+html:not(.bewly-safari-home-active) .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]) .bpx-player-video-wrap bwp-video {
+  border-radius: 14px !important;
 }
 
 /* Danmaku sending bar: clean independent rounded pill separated 12px below video without shrinking video height */
