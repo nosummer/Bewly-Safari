@@ -55,8 +55,16 @@ html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) .search-layout {
   color: #f2f4f8 !important;
 }
 
-/* Full 4-corner rounded video player in Safari (GPU-clipped for both <video> top corners and sending-bar bottom corners) */
-html:not(.bewly-safari-home-active) #bilibili-player .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]) {
+/* Full 4-corner rounded video player in Safari:
+ * Clip the outermost #bilibili-player (which wraps both <video> and bottom danmaku sending bar)
+ * and keep #playerWrap/.player-wrap transparent so no square black box peeks behind the corners. */
+html:not(.bewly-safari-home-active) #playerWrap,
+html:not(.bewly-safari-home-active) .player-wrap {
+  background: transparent !important;
+  border-radius: 14px !important;
+}
+
+html:not(.bewly-safari-home-active) #bilibili-player:not(:has([data-screen="full"], [data-screen="web"])) {
   border-radius: 14px !important;
   overflow: hidden !important;
   clip-path: inset(0 round 14px) !important;
@@ -64,15 +72,8 @@ html:not(.bewly-safari-home-active) #bilibili-player .bpx-player-container:not([
   isolation: isolate !important;
 }
 
-html:not(.bewly-safari-home-active) #bilibili-player .bpx-player-container[data-screen="full"],
-html:not(.bewly-safari-home-active) #bilibili-player .bpx-player-container[data-screen="web"] {
-  border-radius: 0 !important;
-  clip-path: none !important;
-  -webkit-clip-path: none !important;
-}
-
-html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) #bilibili-player {
-  border-radius: 14px !important;
+html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) #playerWrap:not(:has([data-screen="full"], [data-screen="web"])),
+html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) .player-wrap:not(:has([data-screen="full"], [data-screen="web"])) {
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45) !important;
 }
 
