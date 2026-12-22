@@ -95,10 +95,15 @@ html:not(.bewly-safari-home-active) .bpx-player-container:not([data-screen="full
 }
 
 html:not(.bewly-safari-home-active) .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]) .bpx-player-video-perch,
-html:not(.bewly-safari-home-active) .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]) .bpx-player-video-wrap,
+html:not(.bewly-safari-home-active) .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]) .bpx-player-video-wrap {
+  border-radius: 14px !important;
+}
+
 html:not(.bewly-safari-home-active) .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]) .bpx-player-video-wrap video,
 html:not(.bewly-safari-home-active) .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]) .bpx-player-video-wrap bwp-video {
   border-radius: 14px !important;
+  /* Eliminate 1-2px horizontal black edge caused by 16:9 subpixel rounding in Safari */
+  transform: scale(1.005) !important;
 }
 
 /* Danmaku sending bar: clean independent rounded pill separated 12px below video without shrinking video height */
