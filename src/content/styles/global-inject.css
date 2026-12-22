@@ -77,16 +77,13 @@ html:not(.bewly-safari-home-active) .bpx-player-container:not([data-screen="full
   overflow: visible !important;
 }
 
-/* Video playback window: direct 4-corner rounding including Safari <video> layer */
+/* Video playback window: clip the entire .bpx-player-video-area player box (NOT inner <video>) into 4 clean rounded corners */
 html:not(.bewly-safari-home-active) .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]) .bpx-player-video-area {
   border-radius: 14px !important;
   overflow: hidden !important;
-  -webkit-mask-image: -webkit-radial-gradient(white, black);
-}
-
-html:not(.bewly-safari-home-active) .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]) .bpx-player-video-wrap,
-html:not(.bewly-safari-home-active) .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]) .bpx-player-video-wrap video {
-  border-radius: 14px !important;
+  clip-path: inset(0 round 14px) !important;
+  -webkit-clip-path: inset(0 round 14px) !important;
+  isolation: isolate !important;
 }
 
 /* Danmaku sending bar: clean independent rounded pill separated 12px below video without shrinking video height */
