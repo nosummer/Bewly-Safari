@@ -55,41 +55,62 @@ html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) .search-layout {
   color: #f2f4f8 !important;
 }
 
-/* Separate 4-corner rounding for video window (.bpx-player-video-area) and danmaku bar (.bpx-player-sending-bar) */
+/* Separate 4-corner rounding for video window and danmaku sending bar:
+ * 1) Strip backgrounds/shadows/borders from all outer wrappers so no square frame or white line peeks through.
+ * 2) Apply border-radius directly to .bpx-player-video-area, .bpx-player-video-wrap, AND <video> for Safari GPU layer.
+ * 3) Offset .bpx-player-sending-area downward with translateY(12px) so it creates a clean gap WITHOUT shrinking 16:9 video! */
 html:not(.bewly-safari-home-active) #playerWrap,
-html:not(.bewly-safari-home-active) .player-wrap,
-html:not(.bewly-safari-home-active) #bilibili-player,
-html:not(.bewly-safari-home-active) #bilibili-player .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]),
-html:not(.bewly-safari-home-active) #bilibili-player .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]) .bpx-player-primary-area {
+html:not(.bewly-safari-home-active) .player-wrap {
   background: transparent !important;
   box-shadow: none !important;
+  border: none !important;
+  overflow: visible !important;
+  margin-bottom: 24px !important;
 }
 
-/* 1) Video playback window: independent 4 rounded corners */
-html:not(.bewly-safari-home-active) #bilibili-player .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]) .bpx-player-video-area {
+html:not(.bewly-safari-home-active) #bilibili-player,
+html:not(.bewly-safari-home-active) .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]),
+html:not(.bewly-safari-home-active) .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]) .bpx-player-primary-area {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  overflow: visible !important;
+}
+
+/* Video playback window: direct 4-corner rounding including Safari <video> layer */
+html:not(.bewly-safari-home-active) .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]) .bpx-player-video-area {
   border-radius: 14px !important;
   overflow: hidden !important;
-  clip-path: inset(0 round 14px) !important;
-  -webkit-clip-path: inset(0 round 14px) !important;
-  isolation: isolate !important;
+  -webkit-mask-image: -webkit-radial-gradient(white, black);
 }
 
-/* 2) Danmaku sending bar: independent 4 rounded corners separated cleanly below video */
-html:not(.bewly-safari-home-active) #bilibili-player .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]) .bpx-player-sending-area {
-  margin-top: 8px !important;
+html:not(.bewly-safari-home-active) .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]) .bpx-player-video-wrap,
+html:not(.bewly-safari-home-active) .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]) .bpx-player-video-wrap video {
+  border-radius: 14px !important;
+}
+
+/* Danmaku sending bar: clean independent rounded pill separated 12px below video without shrinking video height */
+html:not(.bewly-safari-home-active) .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]) .bpx-player-sending-area {
   background: transparent !important;
-  border-radius: 12px !important;
+  border: none !important;
   box-shadow: none !important;
+  transform: translateY(12px) !important;
 }
 
-html:not(.bewly-safari-home-active) #bilibili-player .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]) .bpx-player-sending-bar {
+html:not(.bewly-safari-home-active) .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]) .bpx-player-sending-area::before,
+html:not(.bewly-safari-home-active) .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]) .bpx-player-sending-area::after {
+  display: none !important;
+}
+
+html:not(.bewly-safari-home-active) .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]) .bpx-player-sending-bar {
   border-radius: 12px !important;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12) !important;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1) !important;
 }
 
-html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) #bilibili-player .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]) .bpx-player-sending-bar {
+html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]) .bpx-player-sending-bar {
   background-color: #161b24 !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
 }
 
 html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) .video-info-container .video-title,
