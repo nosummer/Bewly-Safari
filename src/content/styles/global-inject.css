@@ -55,22 +55,25 @@ html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) .search-layout {
   color: #f2f4f8 !important;
 }
 
-/* Full 4-corner rounded video player container (including bottom danmaku sending bar) */
-html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) #bilibili-player,
-html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) #bilibili-player .bpx-player-container,
-html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) #bilibili-player .bpx-player-primary-area {
+/* Full 4-corner rounded video player in Safari (GPU-clipped for both <video> top corners and sending-bar bottom corners) */
+html:not(.bewly-safari-home-active) #bilibili-player .bpx-player-container:not([data-screen="full"]):not([data-screen="web"]) {
   border-radius: 14px !important;
   overflow: hidden !important;
+  clip-path: inset(0 round 14px) !important;
+  -webkit-clip-path: inset(0 round 14px) !important;
+  isolation: isolate !important;
+}
+
+html:not(.bewly-safari-home-active) #bilibili-player .bpx-player-container[data-screen="full"],
+html:not(.bewly-safari-home-active) #bilibili-player .bpx-player-container[data-screen="web"] {
+  border-radius: 0 !important;
+  clip-path: none !important;
+  -webkit-clip-path: none !important;
 }
 
 html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) #bilibili-player {
+  border-radius: 14px !important;
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45) !important;
-}
-
-html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) .bpx-player-sending-area {
-  border-bottom-left-radius: 14px !important;
-  border-bottom-right-radius: 14px !important;
-  overflow: hidden !important;
 }
 
 html.bewly-safari-subpage-dark:not(.bewly-safari-home-active) .video-info-container .video-title,
